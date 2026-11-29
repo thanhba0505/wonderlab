@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { SimulationRequestStatus } from '@prisma/client';
 
 export enum SimulationRequestSortBy {
@@ -50,6 +50,7 @@ export class QuerySimulationRequestsDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   category?: string;
 
   @ApiPropertyOptional({
@@ -58,6 +59,7 @@ export class QuerySimulationRequestsDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(150)
   search?: string;
 
   @ApiPropertyOptional({
@@ -75,5 +77,6 @@ export class QuerySimulationRequestsDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   clientSession?: string;
 }

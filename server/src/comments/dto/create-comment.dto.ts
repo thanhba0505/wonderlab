@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -9,6 +10,7 @@ export class CreateCommentDto {
     minLength: 2,
     maxLength: 2000,
   })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'Nội dung bình luận phải là chuỗi ký tự' })
   @IsNotEmpty({ message: 'Nội dung bình luận không được để trống' })
   @MinLength(2, { message: 'Bình luận tối thiểu phải có 2 ký tự' })

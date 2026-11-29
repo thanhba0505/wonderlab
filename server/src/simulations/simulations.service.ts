@@ -157,15 +157,29 @@ export class SimulationsService {
       where.simulationSlug = query.simulationSlug;
     }
 
-    // Filter by user or session
-    if (userId) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.max(1, Number(query.limit) || 10);
+
+    // Prevent leaking global history across all users when neither userId nor clientSession is provided
+    if (!userId && !query.clientSession) {
+      return {
+        data: [],
+        total: 0,
+        page,
+        limit,
+        totalPages: 1,
+      };
+    }
+
+    // Filter by authenticated user and/or anonymous browser session
+    if (userId && query.clientSession) {
+      where.OR = [{ userId }, { clientSession: query.clientSession }];
+    } else if (userId) {
       where.userId = userId;
     } else if (query.clientSession) {
       where.clientSession = query.clientSession;
     }
 
-    const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.max(1, Number(query.limit) || 10);
     const skip = (page - 1) * limit;
 
     const [total, runs] = await Promise.all([
@@ -237,7 +251,7 @@ export class SimulationsService {
       this.prisma.simulationRun.aggregate({
         _sum: { trialsCount: true },
       }),
-      this.prisma.user.count(),
+      this.prisma.user.count({ where: { isDeleted: false } }),
       this.prisma.comment.count({ where: { isDeleted: false } }),
       this.prisma.simulationRun.findMany({
         orderBy: { createdAt: 'desc' },
