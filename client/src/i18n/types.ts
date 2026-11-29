@@ -7,6 +7,7 @@ export interface NavDictionary {
   home: string;
   simulations: string;
   explore: string;
+  curated: string;
   essays: string;
   requests: string;
   admin: string;
@@ -319,6 +320,7 @@ export interface ExploreDictionary {
   game_theory_payoff_win: string;
   game_theory_payoff_draw: string;
   game_theory_payoff_lose: string;
+  game_theory_payoff_sucker: string;
   game_theory_cta: string;
 }
 
@@ -484,6 +486,14 @@ export interface SimulationMathCardDictionary {
   prisoners_hats_expected: string;
   prisoners_hats_parity: string;
   prisoners_hats_decoding: string;
+  bodyguard_gutkin: string;
+  bodyguard_midpoint: string;
+  bodyguard_blocking: string;
+  bodyguard_blocking_value: string;
+  ants_max_time: string;
+  ants_equivalence: string;
+  ants_equivalence_value: string;
+  ants_order_invariance: string;
 }
 
 export interface SimulationCommentsDictionary {

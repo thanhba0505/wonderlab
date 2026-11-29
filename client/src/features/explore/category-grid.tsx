@@ -268,7 +268,7 @@ export function CategoryGrid() {
 
           <div className="pt-2 flex justify-end">
             <Link
-              href="/simulations"
+              href="/simulations/zeno-paradox"
               className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-violet-700 hover:text-violet-800 group/link"
             >
               <span>{dict.explore.paradox_cta}</span>
@@ -366,7 +366,7 @@ export function CategoryGrid() {
                 className={`p-3 rounded-lg border transition-all ${
                   prisonerChoice === 'defect'
                     ? 'bg-amber-50/70 border-amber-300 text-amber-950 font-bold'
-                    : 'bg-white border-slate-200 text-slate-600'
+                    : 'bg-rose-50/40 border-rose-200 text-slate-700'
                 }`}
               >
                 <div className="text-slate-500 font-medium mb-1">
@@ -374,7 +374,7 @@ export function CategoryGrid() {
                 </div>
                 <div>
                   {prisonerChoice === 'cooperate'
-                    ? dict.explore.game_theory_payoff_lose
+                    ? dict.explore.game_theory_payoff_sucker
                     : dict.explore.game_theory_payoff_lose}
                 </div>
               </div>
@@ -383,7 +383,7 @@ export function CategoryGrid() {
 
           <div className="pt-2 flex justify-end">
             <Link
-              href="/simulations"
+              href="/simulations/prisoners-dilemma"
               className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-700 hover:text-emerald-800 group/link"
             >
               <span>{dict.explore.game_theory_cta}</span>

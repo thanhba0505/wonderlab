@@ -6,6 +6,7 @@ import {
   AntsSimulationConfig,
   CollisionEvent,
   PresetScenario,
+  createSeededRandom,
   generateAnts,
   calculateTheoreticalBounds,
   stepSimulation,
@@ -42,7 +43,9 @@ export function AntsSimulation() {
   });
 
   const [selectedPreset, setSelectedPreset] = React.useState<PresetScenario>('default-10');
-  const [ants, setAnts] = React.useState<Ant[]>(() => generateAnts(config, 'default-10'));
+  const [ants, setAnts] = React.useState<Ant[]>(() =>
+    generateAnts(config, 'default-10', createSeededRandom(42)),
+  );
   const [currentTime, setCurrentTime] = React.useState<number>(0);
   const [isPlaying, setIsPlaying] = React.useState<boolean>(false);
   const [speedMultiplier, setSpeedMultiplier] = React.useState<number>(1);

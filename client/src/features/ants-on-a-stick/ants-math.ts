@@ -79,6 +79,19 @@ export function getAntColor(index: number, total: number): string {
 }
 
 /**
+ * Bộ sinh số giả ngẫu nhiên xác định (Mulberry32) dùng cho trạng thái khởi tạo SSR/Client đồng nhất.
+ */
+export function createSeededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
  * Sinh danh sách kiến ban đầu theo cấu hình hoặc kịch bản mẫu.
  * Luôn đảm bảo các con kiến được sắp xếp theo tọa độ tăng dần x_1 < x_2 < ... < x_N
  */

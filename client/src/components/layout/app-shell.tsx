@@ -18,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AdminHeader />
         <main className="flex-1 min-h-0 overflow-hidden">{children}</main>
         {/* Console routes have NO footer as requested */}
+        <AuthModal />
         <UserProfileModal />
       </div>
     );
@@ -26,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f5f9] text-slate-800">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 min-w-0 w-full">{children}</main>
       <Footer />
       <AuthModal />
       <UserProfileModal />

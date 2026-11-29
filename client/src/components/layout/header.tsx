@@ -56,40 +56,40 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 text-sm font-medium text-slate-600">
           <Link
             href="/simulations"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 font-semibold text-blue-700"
+            className="flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 font-semibold text-blue-700 whitespace-nowrap"
           >
-            <FlaskConical className="h-4 w-4 text-blue-600" />
+            <FlaskConical className="h-4 w-4 text-blue-600 shrink-0" />
             {dict.nav.simulations}
           </Link>
           <Link
             href="/#explore"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100"
+            className="flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
           >
-            <Compass className="h-4 w-4 text-violet-600" />
+            <Compass className="h-4 w-4 text-violet-600 shrink-0" />
             {dict.nav.explore}
           </Link>
           <Link
             href="/#curated"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100"
+            className="flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
           >
-            <Sparkles className="h-4 w-4 text-amber-600" />
-            {dict.nav.explore}
+            <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
+            {dict.nav.curated}
           </Link>
           <Link
             href="/#editorial"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100"
+            className="flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
           >
-            <BookOpen className="h-4 w-4 text-emerald-600" />
+            <BookOpen className="h-4 w-4 text-emerald-600 shrink-0" />
             {dict.nav.essays}
           </Link>
           <Link
             href="/requests"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100"
+            className="flex items-center gap-1.5 lg:gap-2 px-2 lg:px-3 py-1.5 rounded-lg transition-colors hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
           >
-            <Lightbulb className="h-4 w-4 text-cyan-600" />
+            <Lightbulb className="h-4 w-4 text-cyan-600 shrink-0" />
             {dict.nav.requests}
           </Link>
         </nav>
@@ -269,7 +269,7 @@ export function Header() {
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100"
             >
               <Sparkles className="h-4 w-4 text-amber-600" />
-              {dict.nav.explore}
+              {dict.nav.curated}
             </Link>
             <Link
               href="/#editorial"

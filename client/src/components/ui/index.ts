@@ -1,5 +1,6 @@
 // Design System Core Components
 export * from './app-button';
+export * from './app-alert';
 export * from './app-input';
 export * from './app-textarea';
 export * from './app-form';

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ArrowUpDown, ArrowUp, ArrowDown, Loader2, Database } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 import { useDelayedLoading } from '@/lib/hooks/use-delayed-loading';
 import { AppPagination, type AppPaginationProps } from './app-pagination';
 
@@ -90,8 +91,8 @@ export const AppTable = React.forwardRef(function AppTable<T>(
     loadingDelay = 180,
     minLoadingDuration = 250,
     scrollToTopOnChange = true,
-    loadingMessage = 'Đang tải dữ liệu...',
-    emptyMessage = 'Không có dữ liệu phù hợp.',
+    loadingMessage,
+    emptyMessage,
     sortColumn,
     sortDirection = 'asc',
     onSort,
@@ -114,6 +115,12 @@ export const AppTable = React.forwardRef(function AppTable<T>(
   }: AppTableProps<T>,
   forwardedRef: React.ForwardedRef<HTMLDivElement>,
 ) {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
+  const resolvedLoadingMessage =
+    loadingMessage ?? (isEn ? 'Loading data...' : 'Đang tải dữ liệu...');
+  const resolvedEmptyMessage =
+    emptyMessage ?? (isEn ? 'No matching data.' : 'Không có dữ liệu phù hợp.');
   const internalContainerRef = React.useRef<HTMLDivElement>(null);
 
   React.useImperativeHandle(forwardedRef, () => internalContainerRef.current as HTMLDivElement);
@@ -379,7 +386,7 @@ export const AppTable = React.forwardRef(function AppTable<T>(
     <div
       ref={internalContainerRef}
       className={cn(
-        'relative w-full rounded-xl border border-slate-300/85 bg-white shadow-2xs flex flex-col font-sans scroll-mt-4',
+        'relative w-full min-w-0 overflow-hidden rounded-xl border border-slate-300/85 bg-white shadow-2xs flex flex-col font-sans scroll-mt-4',
         className,
       )}
       {...props}
@@ -510,15 +517,15 @@ export const AppTable = React.forwardRef(function AppTable<T>(
                   {effectiveLoading ? (
                     <div className="flex flex-col items-center justify-center gap-2.5">
                       <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
-                      <span className="font-medium text-slate-600">{loadingMessage}</span>
+                      <span className="font-medium text-slate-600">{resolvedLoadingMessage}</span>
                     </div>
-                  ) : typeof emptyMessage === 'string' ? (
+                  ) : typeof resolvedEmptyMessage === 'string' ? (
                     <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
                       <Database className="h-8 w-8 stroke-[1.5]" />
-                      <p className="text-slate-500 text-xs font-medium">{emptyMessage}</p>
+                      <p className="text-slate-500 text-xs font-medium">{resolvedEmptyMessage}</p>
                     </div>
                   ) : (
-                    emptyMessage
+                    resolvedEmptyMessage
                   )}
                 </td>
               </tr>

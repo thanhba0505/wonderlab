@@ -30,7 +30,7 @@ export default function MyAccountPage() {
   const recentEssays = ESSAYS.slice(0, 2);
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="space-y-6 max-w-6xl w-full min-w-0">
       {/* Breadcrumb & Title */}
       <div className="flex flex-col gap-2 border-b border-slate-200/80 pb-4">
         <div className="flex items-center gap-2 text-xs font-mono text-slate-500 uppercase tracking-wider">
@@ -143,9 +143,9 @@ export default function MyAccountPage() {
       </div>
 
       {/* Bento Grid: 2 Columns */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12 min-w-0">
         {/* Left Column: Recent Simulations (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 min-w-0 space-y-6">
           <div className="rounded-xl border border-slate-300/85 bg-white p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)]">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-4 mb-5">
               <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export default function MyAccountPage() {
         </div>
 
         {/* Right Column: Account Stats & Shortcuts (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-4 min-w-0 space-y-6">
           {/* Quick Metrics */}
           <div className="rounded-xl border border-slate-300/85 bg-white p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-200/80 pb-3">

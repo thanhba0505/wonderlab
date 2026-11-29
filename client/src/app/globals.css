@@ -55,6 +55,10 @@
   * {
     @apply border-border;
   }
+  sub,
+  sup {
+    font-size: max(12px, 0.75em);
+  }
   html {
     scroll-behavior: smooth;
     color-scheme: light;

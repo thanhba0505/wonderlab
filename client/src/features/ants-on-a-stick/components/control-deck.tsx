@@ -147,7 +147,7 @@ export function ControlDeck({
       {/* 2. Primary Playback Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Nút Play/Pause & Step */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             onClick={onTogglePlay}
@@ -210,7 +210,7 @@ export function ControlDeck({
         </div>
 
         {/* Nút tốc độ Speed Multipliers */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+        <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 max-w-full">
           <span className="px-2 text-xs font-mono text-slate-500">Tốc độ:</span>
           {speeds.map(s => (
             <button

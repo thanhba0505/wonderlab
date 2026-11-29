@@ -310,14 +310,14 @@ export const SimulationMathCard: React.FC<SimulationMathCardProps> = ({ slug, su
           <div className="space-y-3 text-xs text-slate-800">
             <div className="flex flex-wrap items-center gap-4 bg-slate-50/80 p-3 rounded-lg">
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-sans">Định lý Gutkin (2005):</span>
+                <span className="text-slate-500 font-sans">{mc.bodyguard_gutkin}</span>
                 <span className="font-bold text-slate-900">
                   |G| &le; 2<sup>4</sup> = 16
                 </span>
               </div>
               <span className="text-slate-300">|</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-sans">Trung điểm ảnh ảo:</span>
+                <span className="text-slate-500 font-sans">{mc.bodyguard_midpoint}</span>
                 <span className="font-bold text-blue-700">M =</span>
                 <MathFraction
                   numerator={
@@ -330,8 +330,38 @@ export const SimulationMathCard: React.FC<SimulationMathCardProps> = ({ slug, su
               </div>
               <span className="text-slate-300">|</span>
               <div className="flex items-center gap-1.5">
-                <span className="text-slate-500 font-sans">Tính chất chặn:</span>
-                <span className="font-bold text-emerald-700">100% tia bị triệt tiêu</span>
+                <span className="text-slate-500 font-sans">{mc.bodyguard_blocking}</span>
+                <span className="font-bold text-emerald-700">{mc.bodyguard_blocking_value}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 100 CON KIẾN TRÊN THANH GỖ (ANTS ON A STICK) */}
+        {slug === 'ants-on-a-stick' && (
+          <div className="space-y-3 text-xs text-slate-800">
+            <div className="flex flex-wrap items-center gap-4 bg-slate-50/80 p-3 rounded-lg">
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500 font-sans">{mc.ants_max_time}</span>
+                <span className="font-bold text-amber-700">
+                  T<sub>max</sub> =
+                </span>
+                <MathFraction numerator="L" denominator="v" />
+                <span>=</span>
+                <MathFraction numerator="100 cm" denominator="1 cm/s" />
+                <span className="font-bold text-amber-700">= 100 s</span>
+              </div>
+              <span className="text-slate-300">|</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500 font-sans">{mc.ants_equivalence}</span>
+                <span className="font-bold text-blue-700">{mc.ants_equivalence_value}</span>
+              </div>
+              <span className="text-slate-300">|</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500 font-sans">{mc.ants_order_invariance}</span>
+                <span className="font-bold text-emerald-700">
+                  x<sub>1</sub> &lt; x<sub>2</sub> &lt; &hellip; &lt; x<sub>N</sub>
+                </span>
               </div>
             </div>
           </div>

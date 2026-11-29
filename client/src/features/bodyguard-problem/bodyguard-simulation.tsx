@@ -111,44 +111,53 @@ export function BodyguardSimulation(): React.JSX.Element {
     };
   }, [source, target, guards, showGuards, rayMode, maxBounces, rayCount, manualAngle]);
 
-  // Record session telemetry whenever 100% protection is activated
-  const hasRecordedRef = React.useRef<boolean>(false);
-  React.useEffect(() => {
-    if (showGuards && guards.length > 0 && !hasRecordedRef.current) {
-      hasRecordedRef.current = true;
-      recordRun(
+  const recordCurrentRun = React.useCallback(
+    (
+      presetId: string,
+      nextSource: Point,
+      nextTarget: Point,
+      nextGuardsCount: number,
+      nextResults: {
+        protectionRate: number;
+        blockedCount: number;
+        totalTargeted: number;
+      },
+    ) => {
+      void recordRun(
         {
-          preset: activePresetId,
-          sourceX: source.x,
-          sourceY: source.y,
-          targetX: target.x,
-          targetY: target.y,
-          guardsCount: guards.length,
+          preset: presetId,
+          sourceX: nextSource.x,
+          sourceY: nextSource.y,
+          targetX: nextTarget.x,
+          targetY: nextTarget.y,
+          guardsCount: nextGuardsCount,
           maxBounces,
         },
         {
-          protectionRate: simulationResults.protectionRate,
-          blockedRays: simulationResults.blockedCount,
-          totalRays: simulationResults.totalTargeted,
+          protectionRate: nextResults.protectionRate,
+          blockedRays: nextResults.blockedCount,
+          totalRays: nextResults.totalTargeted,
           status: 'fully-protected',
         },
         1,
       );
-    } else if (!showGuards) {
-      hasRecordedRef.current = false;
-    }
-  }, [
-    showGuards,
-    guards.length,
-    activePresetId,
-    source,
-    target,
-    maxBounces,
-    simulationResults.protectionRate,
-    simulationResults.blockedCount,
-    simulationResults.totalTargeted,
-    recordRun,
-  ]);
+    },
+    [maxBounces, recordRun],
+  );
+
+  // Handle toggling bodyguards via user interaction
+  const handleSetShowGuards = React.useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      setShowGuards(prev => {
+        const resolved = typeof next === 'function' ? next(prev) : next;
+        if (resolved && !prev && guards.length > 0) {
+          recordCurrentRun(activePresetId, source, target, guards.length, simulationResults);
+        }
+        return resolved;
+      });
+    },
+    [activePresetId, guards.length, recordCurrentRun, simulationResults, source, target],
+  );
 
   // Handle Preset Selection
   const handleSelectPreset = (preset: BodyguardPreset) => {
@@ -156,6 +165,17 @@ export function BodyguardSimulation(): React.JSX.Element {
     setSource(preset.source);
     setTarget(preset.target);
     setHoveredGuardIndex(null);
+    const nextGuards = calculateBodyguardPoints(preset.source, preset.target);
+    if (showGuards && nextGuards.length > 0) {
+      const nextSim = simulateTargetedRicochets(
+        preset.source,
+        preset.target,
+        nextGuards,
+        maxBounces,
+        0.022,
+      );
+      recordCurrentRun(preset.id, preset.source, preset.target, nextGuards.length, nextSim);
+    }
   };
 
   // Handle Reset
@@ -278,7 +298,7 @@ ${guards.map((g, i) => `  - G${i + 1}: (${g.x.toFixed(4)}, ${g.y.toFixed(4)})`).
               target={target}
               guardsCount={guards.length}
               showGuards={showGuards}
-              setShowGuards={setShowGuards}
+              setShowGuards={handleSetShowGuards}
               viewMode={viewMode}
               setViewMode={setViewMode}
               rayMode={rayMode}

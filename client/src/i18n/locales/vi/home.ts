@@ -80,5 +80,6 @@ export const exploreVi: ExploreDictionary = {
   game_theory_payoff_win: 'Bạn nhận 5 điểm (Được lợi lớn nhất), Đối phương 0 điểm.',
   game_theory_payoff_draw: 'Cả hai cùng nhận 3 điểm (Pareto tối ưu).',
   game_theory_payoff_lose: 'Cả hai chỉ nhận 1 điểm (Thảm họa song đề).',
+  game_theory_payoff_sucker: 'Bạn nhận 0 điểm (Bị lợi dụng), Đối phương 5 điểm.',
   game_theory_cta: 'Khám phá các thế cờ lý thuyết trò chơi',
 };

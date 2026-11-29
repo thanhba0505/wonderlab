@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
+  AppAlert,
   AppConfirmModal,
   AppForm,
   AppFormField,
@@ -79,6 +80,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
 
   // Quick inline login modal state for guests
   const [showQuickLogin, setShowQuickLogin] = React.useState<boolean>(false);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
   // Load comments (silent=true retains existing UI to eliminate screen flashes)
   const loadComments = React.useCallback(
@@ -114,6 +116,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
     const trimmed = replyContent.trim();
     if (!trimmed) return;
 
+    setActionError(null);
     setSubmittingReplyId(parentId);
     const res = await postSimulationComment(simulationSlug, trimmed, parentId);
     if (res.success) {
@@ -136,7 +139,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
         await loadComments(true);
       }
     } else {
-      alert(res.error || comm.post_reply_failed);
+      setActionError(res.error || comm.post_reply_failed);
     }
     setSubmittingReplyId(null);
   };
@@ -151,6 +154,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
 
     const commentId = deleteConfirmCommentId;
     setDeletingCommentId(commentId);
+    setActionError(null);
     const res = await deleteSimulationComment(commentId);
     if (res.success) {
       setComments(prev =>
@@ -162,7 +166,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
           })),
       );
     } else {
-      alert(res.error || comm.delete_failed);
+      setActionError(res.error || comm.delete_failed);
     }
     setDeletingCommentId(null);
     setDeleteConfirmCommentId(null);
@@ -329,6 +333,7 @@ export function CommentSection({ simulationSlug, placeholderText, title }: Comme
 
         {/* Danh sách bình luận */}
         <div className="space-y-6 pt-2">
+          {actionError && <AppAlert message={actionError} onDismiss={() => setActionError(null)} />}
           {isLoading ? (
             <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-blue-600" />

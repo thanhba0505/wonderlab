@@ -100,7 +100,7 @@ export function RaceTrack({
         </div>
 
         {/* Perspective Mode Switcher */}
-        <div className="flex items-center gap-1.5 rounded-lg border border-slate-300/85 bg-slate-100/80 p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-300/85 bg-slate-100/80 p-1 max-w-full">
           <Button
             type="button"
             variant="ghost"
@@ -257,7 +257,7 @@ export function RaceTrack({
 
           {/* Stepper Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -288,7 +288,7 @@ export function RaceTrack({
             </div>
 
             {/* Quick step index badges */}
-            <div className="flex items-center gap-1 overflow-x-auto text-xs font-mono">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 max-w-full min-w-0 overflow-x-auto text-xs font-mono">
               {steps.slice(0, 10).map((s, idx) => (
                 <button
                   key={idx}
@@ -406,7 +406,7 @@ export function RaceTrack({
 
           {/* Continuous Controls: Play, Pause, Speed, Scrubber */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
                 onClick={() => setIsPlaying(p => !p)}
@@ -428,7 +428,7 @@ export function RaceTrack({
             </div>
 
             {/* Speed Multiplier */}
-            <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono text-slate-500">
               <span>{dict.sim_zeno.speed_label}</span>
               {[0.5, 1, 2, 4].map(spd => (
                 <button

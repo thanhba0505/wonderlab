@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AppTag } from '@/components/ui';
 import { Sliders, ShieldCheck, Database } from 'lucide-react';
+import { useTranslation } from '@/i18n';
 
 interface SettingsTab {
   label: string;
@@ -15,25 +16,33 @@ interface SettingsTab {
 
 export default function AdminSettingsLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
 
   const tabs: SettingsTab[] = [
     {
-      label: 'Cài đặt Chung',
+      label: isEn ? 'General' : 'Cài đặt Chung',
       href: '/admin/settings',
       icon: Sliders,
-      description: 'Thông tin hệ thống, bảo trì và giới hạn',
+      description: isEn
+        ? 'System info, maintenance, and limits'
+        : 'Thông tin hệ thống, bảo trì và giới hạn',
     },
     {
-      label: 'Chính sách Truy cập',
+      label: isEn ? 'Access Policy' : 'Chính sách Truy cập',
       href: '/admin/settings/access',
       icon: ShieldCheck,
-      description: 'Quyền chạy mô phỏng, bình luận và đăng ký',
+      description: isEn
+        ? 'Simulation execution, comments, and sign-up rules'
+        : 'Quyền chạy mô phỏng, bình luận và đăng ký',
     },
     {
-      label: 'Sao lưu & Dữ liệu',
+      label: isEn ? 'Backup & Data' : 'Sao lưu & Dữ liệu',
       href: '/admin/settings/backup',
       icon: Database,
-      description: 'Xuất tệp JSON, CSV và lưu trữ ngoại tuyến',
+      description: isEn
+        ? 'Export JSON/CSV and offline archives'
+        : 'Xuất tệp JSON, CSV và lưu trữ ngoại tuyến',
     },
   ];
 
@@ -51,16 +60,19 @@ export default function AdminSettingsLayout({ children }: { children: React.Reac
         <div>
           <div className="flex items-center gap-2">
             <AppTag variant="blue" size="sm">
-              CÀI ĐẶT HỆ THỐNG
+              {isEn ? 'SYSTEM SETTINGS' : 'CÀI ĐẶT HỆ THỐNG'}
             </AppTag>
-            <span className="text-xs font-mono text-slate-400">Vận hành nền tảng</span>
+            <span className="text-xs font-mono text-slate-400">
+              {isEn ? 'Platform operations' : 'Vận hành nền tảng'}
+            </span>
           </div>
           <h2 className="text-[18px] font-heading font-extrabold text-slate-900 mt-1">
-            Cấu Hình & Quản Trị Nền Tảng
+            {isEn ? 'Platform Configuration & Governance' : 'Cấu Hình & Quản Trị Nền Tảng'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 font-sans mt-0.5">
-            Quản trị các tham số vận hành, phân quyền truy cập phòng Lab và sao lưu dữ liệu nghiên
-            cứu khoa học.
+            {isEn
+              ? 'Manage runtime parameters, laboratory access policies, and scientific data backups.'
+              : 'Quản trị các tham số vận hành, phân quyền truy cập phòng Lab và sao lưu dữ liệu nghiên cứu khoa học.'}
           </p>
         </div>
 

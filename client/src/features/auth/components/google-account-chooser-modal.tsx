@@ -120,7 +120,7 @@ export function GoogleAccountChooserModal({
                 <h3 className="font-heading text-sm font-bold text-slate-900 leading-none">
                   Tài khoản trong CSDL (Local Dev)
                 </h3>
-                <span className="rounded-md bg-amber-100 px-1.5 py-0.2 text-[10px] font-mono font-bold text-amber-800">
+                <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-mono font-bold text-amber-800">
                   DEV BYPASS
                 </span>
               </div>

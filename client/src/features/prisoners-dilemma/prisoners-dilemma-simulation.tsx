@@ -231,34 +231,34 @@ export function PrisonersDilemmaSimulation() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-800 font-heading">
                   {dict.sim_prisoners_dilemma.game_mode}
                 </label>
-                <div className="flex items-center gap-1.5 rounded-lg border border-slate-300/85 bg-slate-100 p-1 w-full">
+                <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-300/85 bg-slate-100 p-1 w-full">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => handleModeChange('duel')}
-                    className={`flex-1 h-8 gap-1.5 px-3 text-xs font-medium transition-all ${
+                    className={`h-8 gap-1.5 px-2 text-xs font-medium transition-all min-w-0 ${
                       activeMode === 'duel'
                         ? 'bg-white text-slate-900 shadow-xs font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                     }`}
                   >
-                    <Swords className="h-3.5 w-3.5 text-blue-600" />
-                    <span>{dict.sim_prisoners_dilemma.mode_duel}</span>
+                    <Swords className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                    <span className="truncate">{dict.sim_prisoners_dilemma.mode_duel}</span>
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => handleModeChange('tournament')}
-                    className={`flex-1 h-8 gap-1.5 px-3 text-xs font-medium transition-all ${
+                    className={`h-8 gap-1.5 px-2 text-xs font-medium transition-all min-w-0 ${
                       activeMode === 'tournament'
                         ? 'bg-white text-slate-900 shadow-xs font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                     }`}
                   >
-                    <Users className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>{dict.sim_prisoners_dilemma.mode_tournament}</span>
+                    <Users className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <span className="truncate">{dict.sim_prisoners_dilemma.mode_tournament}</span>
                   </Button>
                 </div>
               </div>

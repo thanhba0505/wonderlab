@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Binary, Sparkles, Orbit, ArrowRight } from 'lucide-react';
 import { MathFraction } from '@/features/simulations/components';
+import { useTranslation } from '@/i18n';
 
 interface NodeData {
   id: number;
@@ -19,103 +20,138 @@ interface NodeData {
 }
 
 export function HeroVisual() {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
   const [activeNode, setActiveNode] = React.useState<number>(1);
 
-  const nodes: NodeData[] = [
-    {
-      id: 1,
-      cx: 75,
-      cy: 90,
-      label: 'Monty Hall',
-      r: 18,
-      color: '#2563eb',
-      formula: 'P(Thắng | Đổi) = 2/3 ≈ 66.7%',
-      insight: 'Xác suất tăng gấp đôi khi chuyển đổi quyết định ban đầu.',
-      tag: 'XÁC SUẤT ĐIỀU KIỆN',
-      href: '/simulations/monty-hall',
-    },
-    {
-      id: 2,
-      cx: 180,
-      cy: 48,
-      label: 'Sóng Khe Đôi',
-      r: 15,
-      color: '#7c3aed',
-      formula: 'd · sin(θ) = m · λ',
-      insight: 'Hạt ánh sáng tự giao thoa với chính nó trong không gian.',
-      tag: 'LƯỢNG TỬ',
-      href: '/simulations/double-slit',
-    },
-    {
-      id: 3,
-      cx: 285,
-      cy: 85,
-      label: 'Nghịch Lý Fermi',
-      r: 16,
-      color: '#d97706',
-      formula: (
-        <span>
-          N = R* &middot; f<sub>p</sub> &middot; n<sub>e</sub> &middot; f<sub>l</sub> &middot; f
-          <sub>i</sub>
-        </span>
-      ),
-      insight: 'Nếu vũ trụ bao la, tại sao chúng ta chưa thấy tín hiệu nào?',
-      tag: 'THIÊN VĂN & TRIẾT HỌC',
-    },
-    {
-      id: 4,
-      cx: 110,
-      cy: 175,
-      label: 'Cân Bằng Nash',
-      r: 16,
-      color: '#059669',
-      formula: (
-        <span>
-          u<sub>i</sub>(s<sub>i</sub>*, s<sub>&minus;i</sub>*) &ge; u<sub>i</sub>(s<sub>i</sub>, s
-          <sub>&minus;i</sub>*)
-        </span>
-      ),
-      insight: 'Trạng thái không bên nào có động lực đơn phương thay đổi.',
-      tag: 'LÝ THUYẾT TRÒ CHƠI',
-      href: '/simulations/prisoners-dilemma',
-    },
-    {
-      id: 5,
-      cx: 245,
-      cy: 165,
-      label: 'Định Lý Bayes',
-      r: 19,
-      color: '#0284c7',
-      formula: (
-        <span className="inline-flex items-center">
-          <span>P(A|B) =</span>
-          <MathFraction numerator="P(B|A) &middot; P(A)" denominator="P(B)" />
-        </span>
-      ),
-      insight: 'Cách cập nhật niềm tin duy lý khi có bằng chứng mới.',
-      tag: 'SUY LUẬN XÁC SUẤT',
-    },
-  ];
+  const nodes: NodeData[] = React.useMemo(
+    () => [
+      {
+        id: 1,
+        cx: 75,
+        cy: 90,
+        label: 'Monty Hall',
+        r: 18,
+        color: '#2563eb',
+        formula: (
+          <span className="inline-flex items-center gap-1">
+            <span>{isEn ? 'P(Win | Switch) =' : 'P(Thắng | Đổi) ='}</span>
+            <MathFraction numerator="2" denominator="3" />
+            <span>&asymp; 66.7%</span>
+          </span>
+        ),
+        insight: isEn
+          ? 'Winning probability doubles when you switch from your initial door.'
+          : 'Xác suất tăng gấp đôi khi chuyển đổi quyết định ban đầu.',
+        tag: isEn ? 'CONDITIONAL PROBABILITY' : 'XÁC SUẤT ĐIỀU KIỆN',
+        href: '/simulations/monty-hall',
+      },
+      {
+        id: 2,
+        cx: 180,
+        cy: 48,
+        label: isEn ? 'Double-Slit Wave' : 'Sóng Khe Đôi',
+        r: 15,
+        color: '#7c3aed',
+        formula: 'd · sin(θ) = m · λ',
+        insight: isEn
+          ? 'Single photons interfere with themselves across space as probability waves.'
+          : 'Hạt ánh sáng tự giao thoa với chính nó trong không gian.',
+        tag: isEn ? 'QUANTUM PHYSICS' : 'LƯỢNG TỬ',
+        href: '/simulations/double-slit',
+      },
+      {
+        id: 3,
+        cx: 285,
+        cy: 85,
+        label: isEn ? 'Zeno Paradox' : 'Nghịch Lý Zeno',
+        r: 16,
+        color: '#d97706',
+        formula: (
+          <span className="inline-flex items-center gap-1">
+            <span>T* =</span>
+            <MathFraction
+              numerator={
+                <span>
+                  d<sub>0</sub>
+                </span>
+              }
+              denominator={
+                <span>
+                  v<sub>A</sub> &minus; v<sub>T</sub>
+                </span>
+              }
+            />
+          </span>
+        ),
+        insight: isEn
+          ? 'Infinitely many shrinking steps still sum to a finite, exact catch-up time.'
+          : 'Vô hạn bước rút ngắn vẫn hội tụ về một thời điểm bắt kịp hữu hạn.',
+        tag: isEn ? 'CONVERGENT SERIES' : 'CHUỖI HỘI TỤ',
+        href: '/simulations/zeno-paradox',
+      },
+      {
+        id: 4,
+        cx: 110,
+        cy: 175,
+        label: isEn ? 'Nash Equilibrium' : 'Cân Bằng Nash',
+        r: 16,
+        color: '#059669',
+        formula: (
+          <span>
+            u<sub>i</sub>(s<sub>i</sub>*, s<sub>&minus;i</sub>*) &ge; u<sub>i</sub>(s<sub>i</sub>, s
+            <sub>&minus;i</sub>*)
+          </span>
+        ),
+        insight: isEn
+          ? 'A strategic state where no player gains by unilaterally changing strategy.'
+          : 'Trạng thái không bên nào có động lực đơn phương thay đổi.',
+        tag: isEn ? 'GAME THEORY' : 'LÝ THUYẾT TRÒ CHƠI',
+        href: '/simulations/prisoners-dilemma',
+      },
+      {
+        id: 5,
+        cx: 245,
+        cy: 165,
+        label: isEn ? "Bayes' Theorem" : 'Định Lý Bayes',
+        r: 19,
+        color: '#0284c7',
+        formula: (
+          <span className="inline-flex items-center gap-1">
+            <span>P(A|B) =</span>
+            <MathFraction numerator="P(B|A) · P(A)" denominator="P(B)" />
+          </span>
+        ),
+        insight: isEn
+          ? 'Rational belief updating as new experimental evidence arrives.'
+          : 'Cách cập nhật niềm tin duy lý khi có bằng chứng mới.',
+        tag: isEn ? 'BAYESIAN INFERENCE' : 'SUY LUẬN XÁC SUẤT',
+      },
+    ],
+    [isEn],
+  );
 
   const currentNode = nodes.find(n => n.id === activeNode) ?? nodes[0];
 
   return (
-    <div className="relative w-full max-w-md mx-auto rounded-2xl border border-slate-300/85 bg-white p-5 shadow-lg shadow-slate-300/40 overflow-hidden">
+    <div className="relative w-full max-w-md mx-auto rounded-2xl border border-slate-300/85 bg-white p-4 sm:p-5 shadow-lg shadow-slate-300/40 overflow-hidden">
       {/* Background laboratory grid */}
       <div className="absolute inset-0 lab-grid opacity-60 pointer-events-none" />
 
       {/* Top telemetry status bar */}
-      <div className="relative z-10 flex items-center justify-between pb-3 border-b border-slate-200 text-xs font-mono text-slate-500">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 border-b border-slate-200 text-xs font-mono text-slate-500">
         <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
           </span>
-          <span className="text-blue-700 font-semibold tracking-wider">CHAMBER: ONLINE</span>
+          <span className="text-blue-700 font-semibold tracking-wider">
+            {isEn ? 'LAB STATUS: ACTIVE' : 'PHÒNG LAB: SẴN SÀNG'}
+          </span>
         </div>
         <div className="flex items-center gap-1.5 text-slate-500">
-          <Orbit className="h-3.5 w-3.5 text-violet-600 animate-spin" />
-          <span>COORDS: 45.2°N 12.8°W</span>
+          <Orbit className="h-3.5 w-3.5 text-violet-600 animate-spin motion-reduce:animate-none" />
+          <span>{isEn ? '5 MODELS' : '5 MÔ HÌNH'}</span>
         </div>
       </div>
 
@@ -124,7 +160,11 @@ export function HeroVisual() {
         <svg
           viewBox="0 0 360 220"
           className="w-full h-full select-none"
-          aria-label="Mô phỏng mạng lưới các thí nghiệm khoa học trực quan"
+          aria-label={
+            isEn
+              ? 'Interactive network of scientific simulations'
+              : 'Mô phỏng mạng lưới các thí nghiệm khoa học trực quan'
+          }
         >
           <defs>
             <filter id="glowLight" x="-20%" y="-20%" width="140%" height="140%">
@@ -298,15 +338,15 @@ export function HeroVisual() {
             {currentNode.href ? (
               <>
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
                 </span>
-                <span>Phòng lab sẵn sàng</span>
+                <span>{isEn ? 'Simulation ready' : 'Phòng lab sẵn sàng'}</span>
               </>
             ) : (
               <>
                 <span className="h-2 w-2 rounded-full bg-slate-300"></span>
-                <span>Mô hình lý thuyết</span>
+                <span>{isEn ? 'Theoretical model' : 'Mô hình lý thuyết'}</span>
               </>
             )}
           </span>
@@ -316,19 +356,25 @@ export function HeroVisual() {
               href={currentNode.href}
               className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:text-blue-900 transition-colors group"
             >
-              <span>Vào phòng lab</span>
+              <span>{isEn ? 'Enter lab' : 'Vào phòng lab'}</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           ) : (
-            <span className="text-slate-600">Dữ liệu tham chiếu</span>
+            <span className="text-slate-600">
+              {isEn ? 'Reference formula' : 'Dữ liệu tham chiếu'}
+            </span>
           )}
         </div>
       </div>
 
       {/* Bottom prompt */}
-      <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-mono text-slate-500">
-        <Binary className="h-3.5 w-3.5 text-blue-600" />
-        <span>Rê chuột hoặc nhấp vào các nút để kiểm tra mô hình</span>
+      <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-mono text-slate-500 text-center">
+        <Binary className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+        <span>
+          {isEn
+            ? 'Hover or click any node to inspect its model'
+            : 'Rê chuột hoặc nhấp vào các nút để kiểm tra mô hình'}
+        </span>
       </div>
     </div>
   );

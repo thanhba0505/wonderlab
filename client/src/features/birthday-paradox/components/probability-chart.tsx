@@ -85,7 +85,7 @@ export const ProbabilityChart: React.FC<ProbabilityChartProps> = ({
       </div>
 
       <div className="w-full overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full min-w-[340px] select-none">
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full select-none">
           {/* Lưới tọa độ ngang (0%, 25%, 50%, 75%, 100%) */}
           {[0, 0.25, 0.5, 0.75, 1.0].map(level => {
             const y = padding.top + (1 - level) * plotHeight;

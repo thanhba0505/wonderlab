@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ExternalLink, RefreshCw, Sliders, Trash2, CheckCircle2, FlaskConical } from 'lucide-react';
 import Link from 'next/link';
 import {
+  AppAlert,
   AppTableFilter,
   AppTag,
   AppButton,
@@ -25,8 +26,11 @@ import {
 } from '@/lib/simulation-requests-api';
 import { STATUS_CONFIG, SIMULATION_CATEGORIES } from '@/features/simulation-requests/constants';
 import { RequestStatusBadge } from '@/features/simulation-requests/components/request-status-badge';
+import { useTranslation } from '@/i18n';
 
 export function RequestsView() {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
   const [requests, setRequests] = React.useState<SimulationRequestItem[]>([]);
   const [total, setTotal] = React.useState<number>(0);
   const [page, setPage] = React.useState<number>(1);
@@ -49,6 +53,7 @@ export function RequestsView() {
   // Delete modal state
   const [deleteConfirmId, setDeleteConfirmId] = React.useState<string | null>(null);
   const [isDeleting, setIsDeleting] = React.useState<boolean>(false);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
   const loadRequests = React.useCallback(
     async (
@@ -133,6 +138,7 @@ export function RequestsView() {
   const handleDeleteRequest = async () => {
     if (!deleteConfirmId) return;
     setIsDeleting(true);
+    setActionError(null);
 
     const res = await deleteAdminSimulationRequest(deleteConfirmId);
     if (res.success) {
@@ -140,7 +146,8 @@ export function RequestsView() {
       setTotal(prev => Math.max(0, prev - 1));
       setDeleteConfirmId(null);
     } else {
-      alert(res.error || 'Có lỗi khi xóa đề xuất');
+      setActionError(res.error || (isEn ? 'Failed to delete proposal' : 'Có lỗi khi xóa đề xuất'));
+      setDeleteConfirmId(null);
     }
     setIsDeleting(false);
   };
@@ -150,12 +157,12 @@ export function RequestsView() {
     {
       id: 'status',
       value: selectedStatus,
-      placeholder: 'Lọc theo trạng thái',
+      placeholder: isEn ? 'Filter by status' : 'Lọc theo trạng thái',
       options: [
-        { value: 'all', label: 'Tất cả trạng thái' },
+        { value: 'all', label: isEn ? 'All statuses' : 'Tất cả trạng thái' },
         ...Object.entries(STATUS_CONFIG).map(([k, v]) => ({
           value: k,
-          label: v.label,
+          label: isEn ? v.labelEn : v.label,
         })),
       ],
       onChange: setSelectedStatus,
@@ -163,9 +170,9 @@ export function RequestsView() {
     {
       id: 'category',
       value: selectedCategory,
-      placeholder: 'Lọc theo lĩnh vực',
+      placeholder: isEn ? 'Filter by category' : 'Lọc theo lĩnh vực',
       options: [
-        { value: 'all', label: 'Tất cả lĩnh vực' },
+        { value: 'all', label: isEn ? 'All categories' : 'Tất cả lĩnh vực' },
         ...SIMULATION_CATEGORIES.map(c => ({ value: c, label: c })),
       ],
       onChange: setSelectedCategory,
@@ -174,10 +181,11 @@ export function RequestsView() {
 
   const activeFilters: AppActiveFilter[] = [];
   if (appliedStatus !== 'all') {
+    const statusCfg = STATUS_CONFIG[appliedStatus as SimulationRequestStatus];
     activeFilters.push({
       id: 'status',
-      label: 'Trạng thái',
-      valueLabel: STATUS_CONFIG[appliedStatus as SimulationRequestStatus]?.label || appliedStatus,
+      label: isEn ? 'Status' : 'Trạng thái',
+      valueLabel: (isEn ? statusCfg?.labelEn : statusCfg?.label) || appliedStatus,
       onRemove: () => {
         setSelectedStatus('all');
         setAppliedStatus('all');
@@ -189,7 +197,7 @@ export function RequestsView() {
   if (appliedCategory !== 'all') {
     activeFilters.push({
       id: 'category',
-      label: 'Lĩnh vực',
+      label: isEn ? 'Category' : 'Lĩnh vực',
       valueLabel: appliedCategory,
       onRemove: () => {
         setSelectedCategory('all');
@@ -203,8 +211,8 @@ export function RequestsView() {
   const columns: AppTableColumn<SimulationRequestItem>[] = [
     {
       key: 'title',
-      header: 'Bài toán / Lĩnh vực',
-      width: 320,
+      header: isEn ? 'Proposal / Category' : 'Bài toán / Lĩnh vực',
+      width: 280,
       render: item => (
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -222,8 +230,8 @@ export function RequestsView() {
     },
     {
       key: 'author',
-      header: 'Người gửi',
-      width: 160,
+      header: isEn ? 'Author' : 'Người gửi',
+      width: 150,
       render: item => (
         <div className="space-y-0.5 text-xs">
           <div className="font-semibold text-slate-800">{item.author.name}</div>
@@ -233,7 +241,7 @@ export function RequestsView() {
                 {item.author.role}
               </AppTag>
             ) : (
-              <span className="text-slate-400">Khách vãng lai</span>
+              <span className="text-slate-400">{isEn ? 'Guest' : 'Khách vãng lai'}</span>
             )}
           </div>
         </div>
@@ -241,7 +249,7 @@ export function RequestsView() {
     },
     {
       key: 'voteCount',
-      header: 'Bình chọn',
+      header: isEn ? 'Votes' : 'Bình chọn',
       width: 100,
       render: item => (
         <div className="font-mono tabular-nums text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/80 rounded px-2 py-1 inline-flex items-center gap-1">
@@ -252,13 +260,13 @@ export function RequestsView() {
     },
     {
       key: 'createdAt',
-      header: 'Thời gian',
-      width: 120,
+      header: isEn ? 'Submitted' : 'Thời gian',
+      width: 110,
       render: item => {
         const d = new Date(item.createdAt);
         return (
           <span className="font-mono text-xs text-slate-500">
-            {d.toLocaleDateString('vi-VN', {
+            {d.toLocaleDateString(isEn ? 'en-US' : 'vi-VN', {
               day: '2-digit',
               month: '2-digit',
               year: 'numeric',
@@ -269,8 +277,8 @@ export function RequestsView() {
     },
     {
       key: 'actions',
-      header: 'Thao tác',
-      width: 160,
+      header: isEn ? 'Action' : 'Thao tác',
+      width: 150,
       align: 'right',
       render: item => (
         <div className="flex items-center justify-end gap-1.5">
@@ -281,7 +289,7 @@ export function RequestsView() {
             className="text-xs"
           >
             <Sliders className="h-3.5 w-3.5 mr-1 text-slate-500" />
-            <span>Thẩm định</span>
+            <span>{isEn ? 'Review' : 'Thẩm định'}</span>
           </AppButton>
           <AppButton
             size="sm"
@@ -304,14 +312,15 @@ export function RequestsView() {
         <div>
           <div className="flex items-center gap-2 font-mono text-xs font-semibold text-blue-700 uppercase">
             <FlaskConical className="h-4 w-4 text-blue-600" />
-            <span>Kiểm duyệt & Thẩm định Thực nghiệm</span>
+            <span>{isEn ? 'Editorial Review & Triage' : 'Kiểm duyệt & Thẩm định Thực nghiệm'}</span>
           </div>
           <h1 className="font-heading mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Đề xuất Thí nghiệm từ Cộng đồng
+            {isEn ? 'Community Simulation Requests' : 'Đề xuất Thí nghiệm từ Cộng đồng'}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Thẩm định tính khả thi, phân loại tiến độ và đưa các bài toán cộng đồng mong đợi vào lộ
-            trình Phòng Lab.
+            {isEn
+              ? 'Review feasibility, prioritize status, and schedule community-requested labs into the roadmap.'
+              : 'Thẩm định tính khả thi, phân loại tiến độ và đưa các bài toán cộng đồng mong đợi vào lộ trình Phòng Lab.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -322,29 +331,35 @@ export function RequestsView() {
             disabled={isLoading}
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Làm mới</span>
+            <span>{isEn ? 'Refresh' : 'Làm mới'}</span>
           </AppButton>
           <Link href="/requests" target="_blank">
             <AppButton size="sm" variant="outline">
               <ExternalLink className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-              <span>Xem trang Hub</span>
+              <span>{isEn ? 'View Hub' : 'Xem trang Hub'}</span>
             </AppButton>
           </Link>
         </div>
       </div>
 
       {/* Table Filter Container */}
+      {actionError && <AppAlert message={actionError} onDismiss={() => setActionError(null)} />}
       <AppTableFilter<SimulationRequestItem>
         header={{
-          title: 'Danh sách Đề xuất Thí nghiệm',
-          description:
-            'Tổng quan tất cả các ý tưởng nghịch lý và bài toán thực nghiệm do độc giả gửi lên.',
+          title: isEn ? 'Simulation Proposals List' : 'Danh sách Đề xuất Thí nghiệm',
+          description: isEn
+            ? 'Overview of paradox and experiment ideas submitted by readers.'
+            : 'Tổng quan tất cả các ý tưởng nghịch lý và bài toán thực nghiệm do độc giả gửi lên.',
         }}
         data={requests}
         columns={columns}
         filters={filters}
         activeFilters={activeFilters}
-        searchPlaceholder="Tìm kiếm theo tiêu đề, nội dung, người gửi..."
+        searchPlaceholder={
+          isEn
+            ? 'Search by title, description, author...'
+            : 'Tìm kiếm theo tiêu đề, nội dung, người gửi...'
+        }
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         onFilter={handleFilter}
@@ -373,11 +388,13 @@ export function RequestsView() {
             <div className="flex items-center gap-2">
               <Sliders className="h-5 w-5 text-blue-600" />
               <span className="font-heading text-lg font-bold text-slate-900">
-                Thẩm định & Cập nhật Trạng thái Đề xuất
+                {isEn
+                  ? 'Review & Update Proposal Status'
+                  : 'Thẩm định & Cập nhật Trạng thái Đề xuất'}
               </span>
             </div>
           }
-          description={`Mã đề xuất: ${selectedRequest.id}`}
+          description={`${isEn ? 'Request ID' : 'Mã đề xuất'}: ${selectedRequest.id}`}
         >
           <AppForm
             key={selectedRequest.id}
@@ -402,7 +419,7 @@ export function RequestsView() {
                   {selectedRequest.category}
                 </span>
                 <span className="font-mono text-slate-500">
-                  Bình chọn: <strong>{selectedRequest.voteCount}</strong>
+                  {isEn ? 'Votes:' : 'Bình chọn:'} <strong>{selectedRequest.voteCount}</strong>
                 </span>
               </div>
               <h4 className="font-heading text-sm font-bold text-slate-900">
@@ -411,7 +428,9 @@ export function RequestsView() {
               <p className="text-slate-700 leading-relaxed">{selectedRequest.description}</p>
               {selectedRequest.whyInteresting && (
                 <div className="border-t border-slate-200/80 pt-2 text-slate-600">
-                  <strong className="text-slate-700">Điểm phản trực giác:</strong>{' '}
+                  <strong className="text-slate-700">
+                    {isEn ? 'Counter-intuitive hook:' : 'Điểm phản trực giác:'}
+                  </strong>{' '}
                   {selectedRequest.whyInteresting}
                 </div>
               )}
@@ -424,7 +443,9 @@ export function RequestsView() {
                     className="text-blue-600 hover:underline inline-flex items-center gap-1 font-medium"
                   >
                     <ExternalLink className="h-3 w-3" />
-                    <span>Nguồn tham khảo: {selectedRequest.referenceUrl}</span>
+                    <span>
+                      {isEn ? 'Reference:' : 'Nguồn tham khảo:'} {selectedRequest.referenceUrl}
+                    </span>
                   </a>
                 </div>
               )}
@@ -433,8 +454,8 @@ export function RequestsView() {
             {/* Change Status */}
             <AppFormField
               name="status"
-              label="Trạng thái thẩm định & lộ trình"
-              required="Vui lòng chọn trạng thái"
+              label={isEn ? 'Review & roadmap status' : 'Trạng thái thẩm định & lộ trình'}
+              required={isEn ? 'Please select a status' : 'Vui lòng chọn trạng thái'}
               rules={[{ required: true }]}
             >
               {({ value, onChange, onBlur, disabled, hasError }) => (
@@ -446,7 +467,9 @@ export function RequestsView() {
                   hasError={hasError}
                   options={Object.entries(STATUS_CONFIG).map(([key, config]) => ({
                     value: key,
-                    label: `${config.label} — ${config.description}`,
+                    label: `${isEn ? config.labelEn : config.label} — ${
+                      isEn ? config.descriptionEn : config.description
+                    }`,
                   }))}
                 />
               )}
@@ -455,24 +478,53 @@ export function RequestsView() {
             {/* Target Slug (when in development or completed) */}
             <AppFormField
               name="targetSlug"
-              label="Slug phòng thí nghiệm tương ứng (khi hoàn thành)"
-              placeholder="VD: fermi-paradox, schrodingers-cat..."
+              label={
+                isEn
+                  ? 'Target simulation slug (when completed)'
+                  : 'Slug phòng thí nghiệm tương ứng (khi hoàn thành)'
+              }
+              placeholder={
+                isEn
+                  ? 'e.g. fermi-paradox, schrodingers-cat...'
+                  : 'VD: fermi-paradox, schrodingers-cat...'
+              }
               maxLength={64}
-              rules={[{ maxLength: 64, message: 'Tối đa 64 ký tự' }]}
-              helperText="Khi trạng thái là Hoàn thành, thẻ bài toán trên trang công khai sẽ hiển thị nút dẫn thẳng tới /simulations/[slug]."
+              rules={[
+                { maxLength: 64, message: isEn ? 'Maximum 64 characters' : 'Tối đa 64 ký tự' },
+              ]}
+              helperText={
+                isEn
+                  ? 'When marked Completed, the public request card shows a direct button to /simulations/[slug].'
+                  : 'Khi trạng thái là Hoàn thành, thẻ bài toán trên trang công khai sẽ hiển thị nút dẫn thẳng tới /simulations/[slug].'
+              }
             />
 
             {/* Admin Notes */}
             <AppFormField
               name="adminNotes"
-              label="Ghi chú & Phản hồi chuyên môn của Ban Biên tập"
-              helperText="Ghi chú này sẽ hiển thị công khai trên thẻ đề xuất để người gửi và cộng đồng theo dõi."
+              label={
+                isEn ? 'Editorial review & notes' : 'Ghi chú & Phản hồi chuyên môn của Ban Biên tập'
+              }
+              helperText={
+                isEn
+                  ? 'This note is displayed publicly on the proposal card for the author and community.'
+                  : 'Ghi chú này sẽ hiển thị công khai trên thẻ đề xuất để người gửi và cộng đồng theo dõi.'
+              }
               multiline
               rows={3}
-              placeholder="VD: Đề xuất rất thú vị. Ban biên tập đang xây dựng mô hình trực quan Monte Carlo và dự kiến ra mắt trong tháng tới..."
+              placeholder={
+                isEn
+                  ? 'e.g. Great proposal. The editorial team is building the Monte Carlo visualization...'
+                  : 'VD: Đề xuất rất thú vị. Ban biên tập đang xây dựng mô hình trực quan Monte Carlo và dự kiến ra mắt trong tháng tới...'
+              }
               maxLength={2000}
               showCount
-              rules={[{ maxLength: 2000, message: 'Tối đa 2000 ký tự' }]}
+              rules={[
+                {
+                  maxLength: 2000,
+                  message: isEn ? 'Maximum 2000 characters' : 'Tối đa 2000 ký tự',
+                },
+              ]}
             />
 
             {/* Modal Actions */}
@@ -483,16 +535,16 @@ export function RequestsView() {
                 size="md"
                 onClick={() => setIsEditModalOpen(false)}
               >
-                Hủy bỏ
+                {isEn ? 'Cancel' : 'Hủy bỏ'}
               </AppButton>
               <AppFormSubmit
                 variant="primary"
                 size="md"
-                loadingText="Đang lưu..."
+                loadingText={isEn ? 'Saving...' : 'Đang lưu...'}
                 className="bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <CheckCircle2 className="mr-1.5 h-4 w-4" />
-                <span>Lưu cập nhật</span>
+                <span>{isEn ? 'Save Changes' : 'Lưu cập nhật'}</span>
               </AppFormSubmit>
             </div>
           </AppForm>
@@ -505,8 +557,12 @@ export function RequestsView() {
           isOpen={true}
           onClose={() => setDeleteConfirmId(null)}
           size="sm"
-          title="Xác nhận xóa đề xuất"
-          description="Đề xuất này sẽ được chuyển vào thùng rác và không còn hiển thị công khai trên trang web."
+          title={isEn ? 'Confirm Proposal Deletion' : 'Xác nhận xóa đề xuất'}
+          description={
+            isEn
+              ? 'This proposal will be moved to trash and hidden from the public board.'
+              : 'Đề xuất này sẽ được chuyển vào thùng rác và không còn hiển thị công khai trên trang web.'
+          }
         >
           <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
             <AppButton
@@ -515,7 +571,7 @@ export function RequestsView() {
               onClick={() => setDeleteConfirmId(null)}
               disabled={isDeleting}
             >
-              Hủy
+              {isEn ? 'Cancel' : 'Hủy'}
             </AppButton>
             <AppButton
               variant="primary"
@@ -524,7 +580,15 @@ export function RequestsView() {
               disabled={isDeleting}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
-              <span>{isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}</span>
+              <span>
+                {isDeleting
+                  ? isEn
+                    ? 'Deleting...'
+                    : 'Đang xóa...'
+                  : isEn
+                    ? 'Confirm Delete'
+                    : 'Xác nhận xóa'}
+              </span>
             </AppButton>
           </div>
         </AppModal>

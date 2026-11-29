@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Shield, RefreshCw, Check, RotateCcw, Save } from 'lucide-react';
 import {
+  AppAlert,
   AppTableFilter,
   AppTag,
   AppButton,
@@ -17,6 +18,7 @@ import {
   updateAdminUserRole,
   updateAdminUserStatus,
 } from '@/lib/admin-api';
+import { useTranslation } from '@/i18n';
 
 interface UsersViewProps {
   currentAdminUsername: string;
@@ -28,6 +30,8 @@ interface UserDraft {
 }
 
 export function UsersView({ currentAdminUsername }: UsersViewProps) {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
   const [users, setUsers] = React.useState<AdminUserItem[]>([]);
   const [total, setTotal] = React.useState<number>(0);
   const [page, setPage] = React.useState<number>(1);
@@ -44,6 +48,7 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
   const [drafts, setDrafts] = React.useState<Record<string, UserDraft>>({});
   const [savingUserIds, setSavingUserIds] = React.useState<Set<string>>(new Set());
   const [savingAll, setSavingAll] = React.useState<boolean>(false);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
   const loadUsers = React.useCallback(
     async (targetPage = page, targetLimit = limit, search = appliedSearch, role = appliedRole) => {
@@ -102,8 +107,9 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
 
   // Draft mutations (no immediate API call)
   const handleDraftRoleChange = (user: AdminUserItem, newRole: string) => {
+    setActionError(null);
     if (user.username === currentAdminUsername) {
-      alert('Không thể tự hạ cấp hoặc thay đổi vai trò tài khoản quản trị của chính bạn.');
+      setActionError('Không thể tự hạ cấp hoặc thay đổi vai trò tài khoản quản trị của chính bạn.');
       return;
     }
 
@@ -132,8 +138,9 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
   };
 
   const handleDraftStatusToggle = (user: AdminUserItem) => {
+    setActionError(null);
     if (user.username === currentAdminUsername) {
-      alert('Không thể tự vô hiệu hóa tài khoản quản trị của chính bạn.');
+      setActionError('Không thể tự vô hiệu hóa tài khoản quản trị của chính bạn.');
       return;
     }
 
@@ -195,10 +202,11 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
       const failed = results.find(r => !r.success);
 
       if (failed) {
-        alert(failed.error || 'Lỗi khi cập nhật người dùng');
+        setActionError(failed.error || 'Lỗi khi cập nhật người dùng');
         return;
       }
 
+      setActionError(null);
       // Update local state
       setUsers(prev =>
         prev.map(u =>
@@ -212,7 +220,7 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
         return next;
       });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Lỗi kết nối khi cập nhật người dùng');
+      setActionError(err instanceof Error ? err.message : 'Lỗi kết nối khi cập nhật người dùng');
     } finally {
       setSavingUserIds(prev => {
         const next = new Set(prev);
@@ -228,8 +236,12 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     if (dirtyUserIds.length === 0) return;
 
     setSavingAll(true);
+    setActionError(null);
 
     try {
+      const failedUserIds = new Set<string>();
+      let firstError: string | undefined;
+
       const tasks = dirtyUserIds.map(async userId => {
         const draft = drafts[userId];
         const user = users.find(u => u.id === userId);
@@ -242,22 +254,39 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
         if (draft.isActive !== user.isActive) {
           promises.push(updateAdminUserStatus(userId, draft.isActive));
         }
-        await Promise.all(promises);
+        const results = await Promise.all(promises);
+        const failed = results.find(r => !r.success);
+        if (failed) {
+          failedUserIds.add(userId);
+          firstError = firstError ?? failed.error;
+        }
       });
 
       await Promise.all(tasks);
 
-      // Apply all drafts to state
+      // Apply successful drafts to state
       setUsers(prev =>
         prev.map(u => {
           const draft = drafts[u.id];
-          return draft ? { ...u, role: draft.role, isActive: draft.isActive } : u;
+          if (!draft || failedUserIds.has(u.id)) return u;
+          return { ...u, role: draft.role, isActive: draft.isActive };
         }),
       );
 
-      setDrafts({});
+      if (failedUserIds.size > 0) {
+        setDrafts(prev => {
+          const remaining: Record<string, UserDraft> = {};
+          for (const id of failedUserIds) {
+            if (prev[id]) remaining[id] = prev[id];
+          }
+          return remaining;
+        });
+        setActionError(firstError || 'Một số thay đổi người dùng không thể lưu.');
+      } else {
+        setDrafts({});
+      }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Lỗi kết nối khi lưu toàn bộ');
+      setActionError(err instanceof Error ? err.message : 'Lỗi kết nối khi lưu toàn bộ');
     } finally {
       setSavingAll(false);
     }
@@ -306,11 +335,11 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     {
       id: 'role',
       value: roleFilter,
-      placeholder: 'Lọc theo vai trò',
+      placeholder: isEn ? 'Filter by role' : 'Lọc theo vai trò',
       options: [
-        { value: 'all', label: 'Tất cả vai trò' },
-        { value: 'ADMIN', label: 'Quản trị viên (ADMIN)' },
-        { value: 'USER', label: 'Người dùng (USER)' },
+        { value: 'all', label: isEn ? 'All roles' : 'Tất cả vai trò' },
+        { value: 'ADMIN', label: isEn ? 'Admin (ADMIN)' : 'Quản trị viên (ADMIN)' },
+        { value: 'USER', label: isEn ? 'Member (USER)' : 'Người dùng (USER)' },
       ],
       onChange: setRoleFilter,
     },
@@ -320,8 +349,15 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
   if (appliedRole !== 'all') {
     activeFilters.push({
       id: 'role',
-      label: 'Vai trò',
-      valueLabel: appliedRole === 'ADMIN' ? 'Quản trị viên' : 'Người dùng',
+      label: isEn ? 'Role' : 'Vai trò',
+      valueLabel:
+        appliedRole === 'ADMIN'
+          ? isEn
+            ? 'Admin'
+            : 'Quản trị viên'
+          : isEn
+            ? 'Member'
+            : 'Người dùng',
       onRemove: () => {
         setRoleFilter('all');
         setAppliedRole('all');
@@ -332,8 +368,8 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
   }
 
   const roleOptions = [
-    { value: 'ADMIN', label: 'Quản trị viên' },
-    { value: 'USER', label: 'Người dùng' },
+    { value: 'ADMIN', label: isEn ? 'Admin' : 'Quản trị viên' },
+    { value: 'USER', label: isEn ? 'Member' : 'Người dùng' },
   ];
 
   const unsavedCount = Object.keys(drafts).length;
@@ -341,9 +377,9 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
   const columns: AppTableColumn<AdminUserItem>[] = [
     {
       key: 'username',
-      header: 'Người dùng',
+      header: isEn ? 'User' : 'Người dùng',
       sortable: true,
-      width: 200,
+      width: 165,
       render: item => {
         const isCurrent = item.username === currentAdminUsername;
         const isDirty = Boolean(drafts[item.id]);
@@ -359,14 +395,14 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
                   {item.username}
                 </span>
                 {isDirty && (
-                  <span className="rounded-md bg-amber-50 border border-amber-300 text-amber-800 px-1 py-0.2 text-[10px] font-mono whitespace-nowrap">
-                    chưa lưu
+                  <span className="rounded-md bg-amber-50 border border-amber-300 text-amber-800 px-1.5 py-0.5 text-xs font-mono whitespace-nowrap">
+                    {isEn ? 'unsaved' : 'chưa lưu'}
                   </span>
                 )}
               </div>
               {isCurrent && (
                 <span className="text-xs text-blue-700 font-sans block truncate">
-                  (Tài khoản hiện tại)
+                  {isEn ? '(Current account)' : '(Tài khoản hiện tại)'}
                 </span>
               )}
             </div>
@@ -377,7 +413,7 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     {
       key: 'email',
       header: 'Email',
-      minWidth: 200,
+      minWidth: 165,
       render: item => (
         <span className="font-mono text-slate-600 block truncate" title={item.email || undefined}>
           {item.email || '—'}
@@ -386,8 +422,8 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     },
     {
       key: 'role',
-      header: 'Vai trò',
-      width: 170,
+      header: isEn ? 'Role' : 'Vai trò',
+      width: 145,
       align: 'center',
       render: item => {
         const isCurrent = item.username === currentAdminUsername;
@@ -414,15 +450,15 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
             disabled={isCurrent || isSaving}
             options={roleOptions}
             onValueChange={v => handleDraftRoleChange(item, v)}
-            containerClassName="w-[150px]"
+            containerClassName="w-[130px]"
           />
         );
       },
     },
     {
       key: 'isActive',
-      header: 'Trạng thái',
-      width: 110,
+      header: isEn ? 'Status' : 'Trạng thái',
+      width: 95,
       align: 'center',
       render: item => {
         const isCurrent = item.username === currentAdminUsername;
@@ -463,8 +499,8 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     },
     {
       key: 'actions',
-      header: 'Hành động',
-      width: 130,
+      header: isEn ? 'Action' : 'Thao tác',
+      width: 110,
       align: 'center',
       render: item => {
         const draft = drafts[item.id];
@@ -503,8 +539,8 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     },
     {
       key: 'runs',
-      header: 'Số lượt chạy',
-      width: 110,
+      header: isEn ? 'Runs' : 'Lượt chạy',
+      width: 90,
       align: 'center',
       sortable: true,
       render: item => (
@@ -515,8 +551,8 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     },
     {
       key: 'comments',
-      header: 'Số thảo luận',
-      width: 110,
+      header: isEn ? 'Comments' : 'Bình luận',
+      width: 90,
       align: 'center',
       sortable: true,
       render: item => (
@@ -527,96 +563,103 @@ export function UsersView({ currentAdminUsername }: UsersViewProps) {
     },
     {
       key: 'createdAt',
-      header: 'Ngày đăng ký',
-      width: 130,
+      header: isEn ? 'Joined' : 'Ngày tạo',
+      width: 110,
       align: 'center',
       sortable: true,
       render: item => (
         <span className="font-mono text-slate-500 text-xs whitespace-nowrap">
-          {new Date(item.createdAt).toLocaleDateString('vi-VN')}
+          {new Date(item.createdAt).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
         </span>
       ),
     },
   ];
 
   return (
-    <AppTableFilter
-      header={{
-        badge: (
-          <div className="flex items-center gap-2">
-            <AppTag variant="blue" size="sm">
-              QUẢN TRỊ NGƯỜI DÙNG
-            </AppTag>
-            <span className="text-xs font-mono text-slate-400">
-              {total} tài khoản trong hệ thống
-            </span>
-          </div>
-        ),
-        title: 'Danh Sách Thành Viên & Phân Quyền',
-        description:
-          'Quản trị tài khoản, kiểm tra chỉ số tham gia thí nghiệm và phân quyền quản trị viên.',
-        actions: (
-          <div className="flex items-center gap-2">
-            {unsavedCount > 0 && (
-              <>
-                <AppButton
-                  variant="outline"
-                  size="sm"
-                  onClick={handleCancelAll}
-                  disabled={savingAll}
-                  className="text-xs font-medium border-slate-300 text-slate-600 hover:bg-slate-50"
-                  leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-                >
-                  Hủy tất cả
-                </AppButton>
-                <AppButton
-                  variant="primary"
-                  size="sm"
-                  onClick={handleSaveAll}
-                  isLoading={savingAll}
-                  className="text-xs font-bold gap-1.5 shadow-2xs"
-                  leftIcon={<Save className="h-3.5 w-3.5" />}
-                >
-                  Lưu tất cả ({unsavedCount})
-                </AppButton>
-              </>
-            )}
-            <AppButton
-              variant="outline"
-              size="sm"
-              onClick={() => loadUsers(page, limit, appliedSearch, appliedRole)}
-              disabled={isLoading || savingAll}
-              className="text-xs font-semibold gap-1.5 border-slate-300 bg-white shadow-2xs shrink-0"
-              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
-            >
-              Làm mới danh sách
-            </AppButton>
-          </div>
-        ),
-      }}
-      searchValue={searchQuery}
-      onSearchChange={setSearchQuery}
-      onFilter={handleFilter}
-      filterLabel="Lọc"
-      searchPlaceholder="Tìm theo tên đăng nhập hoặc email..."
-      filters={filters}
-      activeFilters={activeFilters}
-      onReset={handleResetFilters}
-      columns={columns}
-      data={sortedUsers}
-      isLoading={isLoading}
-      loadingMessage="Đang tải danh sách người dùng..."
-      emptyMessage="Không tìm thấy người dùng phù hợp."
-      sortColumn={sortColumn}
-      sortDirection={sortDirection}
-      onSort={handleSort}
-      page={page}
-      limit={limit}
-      pageSize={limit}
-      total={total}
-      onPageChange={handlePageChange}
-      onPageSizeChange={handlePageSizeChange}
-      pageSizeOptions={[10, 20, 50, 100]}
-    />
+    <div className="space-y-4">
+      {actionError && <AppAlert message={actionError} onDismiss={() => setActionError(null)} />}
+      <AppTableFilter
+        header={{
+          badge: (
+            <div className="flex items-center gap-2">
+              <AppTag variant="blue" size="sm">
+                {isEn ? 'USER GOVERNANCE' : 'QUẢN TRỊ NGƯỜI DÙNG'}
+              </AppTag>
+              <span className="text-xs font-mono text-slate-400">
+                {total} {isEn ? 'accounts' : 'tài khoản trong hệ thống'}
+              </span>
+            </div>
+          ),
+          title: isEn ? 'Members & Role Directory' : 'Danh Sách Thành Viên & Phân Quyền',
+          description: isEn
+            ? 'Manage member accounts, inspect lab participation metrics, and assign admin roles.'
+            : 'Quản trị tài khoản, kiểm tra chỉ số tham gia thí nghiệm và phân quyền quản trị viên.',
+          actions: (
+            <div className="flex items-center gap-2">
+              {unsavedCount > 0 && (
+                <>
+                  <AppButton
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancelAll}
+                    disabled={savingAll}
+                    className="text-xs font-medium border-slate-300 text-slate-600 hover:bg-slate-50"
+                    leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                  >
+                    {isEn ? 'Cancel all' : 'Hủy tất cả'}
+                  </AppButton>
+                  <AppButton
+                    variant="primary"
+                    size="sm"
+                    onClick={handleSaveAll}
+                    isLoading={savingAll}
+                    className="text-xs font-bold gap-1.5 shadow-2xs"
+                    leftIcon={<Save className="h-3.5 w-3.5" />}
+                  >
+                    {isEn ? `Save all (${unsavedCount})` : `Lưu tất cả (${unsavedCount})`}
+                  </AppButton>
+                </>
+              )}
+              <AppButton
+                variant="outline"
+                size="sm"
+                onClick={() => loadUsers(page, limit, appliedSearch, appliedRole)}
+                disabled={isLoading || savingAll}
+                className="text-xs font-semibold gap-1.5 border-slate-300 bg-white shadow-2xs shrink-0"
+                leftIcon={
+                  <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                }
+              >
+                {isEn ? 'Refresh' : 'Làm mới danh sách'}
+              </AppButton>
+            </div>
+          ),
+        }}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        onFilter={handleFilter}
+        searchPlaceholder={
+          isEn ? 'Search by username or email...' : 'Tìm theo tên đăng nhập hoặc email...'
+        }
+        filters={filters}
+        activeFilters={activeFilters}
+        onReset={handleResetFilters}
+        columns={columns}
+        data={sortedUsers}
+        isLoading={isLoading}
+        loadingMessage={isEn ? 'Loading users...' : 'Đang tải danh sách người dùng...'}
+        emptyMessage={isEn ? 'No matching users found.' : 'Không tìm thấy người dùng phù hợp.'}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={handleSort}
+        page={page}
+        limit={limit}
+        pageSize={limit}
+        total={total}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        pageSizeOptions={[10, 20, 50, 100]}
+      />
+    </div>
   );
 }

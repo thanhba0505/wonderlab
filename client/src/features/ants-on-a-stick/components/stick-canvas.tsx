@@ -60,7 +60,7 @@ export function StickCanvas({
       if (containerRef.current) {
         const width = containerRef.current.clientWidth;
         setDimensions({
-          width: Math.max(320, width),
+          width: Math.max(260, width),
           height: 240,
         });
       }
@@ -419,7 +419,7 @@ export function StickCanvas({
         </div>
       )}
 
-      <div className="absolute top-3 right-4 text-xs font-mono text-slate-600 pointer-events-none">
+      <div className="hidden sm:block absolute top-3 right-4 text-xs font-mono text-slate-600 pointer-events-none">
         Click vào bất kỳ con kiến nào để soi tọa độ
       </div>
 

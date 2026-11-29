@@ -83,5 +83,6 @@ export const exploreEn: ExploreDictionary = {
   game_theory_payoff_win: 'You receive 5 pts (Temptation payoff), Opponent gets 0 pts.',
   game_theory_payoff_draw: 'Both receive 3 pts (Pareto optimum).',
   game_theory_payoff_lose: 'Both receive 1 pt (Punishment dilemma).',
+  game_theory_payoff_sucker: 'You receive 0 pts (Sucker payoff), Opponent gets 5 pts.',
   game_theory_cta: 'Explore Game Theory Simulations',
 };

@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { FlaskConical, Plus, Search, Sparkles, Loader2, RotateCcw } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, FlaskConical, Plus, Search, Sparkles, Loader2, RotateCcw } from 'lucide-react';
 import {
   fetchSimulationRequests,
   toggleSimulationRequestVote,
@@ -150,7 +151,17 @@ export function RequestListView() {
   }, [dict.requests.all_categories, locale]);
 
   return (
-    <div className="flex flex-col gap-8 pb-12">
+    <div className="flex flex-col gap-6 pb-12 min-w-0 w-full">
+      {/* Localized Breadcrumbs */}
+      <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
+        <Link href="/" className="flex items-center gap-1 hover:text-slate-800 transition-colors">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>{dict.nav.home}</span>
+        </Link>
+        <span>/</span>
+        <span className="font-semibold text-slate-800">{dict.nav.requests}</span>
+      </div>
+
       {/* Editorial Header / Hero */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-300/85 bg-white p-6 sm:p-8 md:p-10 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)]">
         <div className="max-w-3xl">

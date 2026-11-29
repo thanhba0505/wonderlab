@@ -46,12 +46,10 @@ export const ChamberRadar: React.FC<ChamberRadarProps> = ({
   }, [collisionPairs]);
 
   return (
-    <div className="relative flex flex-col items-center justify-center p-4">
+    <div className="relative flex flex-col items-center justify-center p-2 sm:p-4 w-full">
       <svg
-        width={size}
-        height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className="max-h-[380px] max-w-[380px] overflow-visible select-none"
+        className="w-full h-auto max-h-[380px] max-w-full sm:max-w-[380px] overflow-visible select-none"
       >
         <defs>
           <radialGradient id="chamberBg" cx="50%" cy="50%" r="50%">
