@@ -142,15 +142,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = React.useCallback(async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      const response = await fetch(`${API_BASE_URL}/auth/session`, {
         method: 'GET',
         headers: { Accept: 'application/json', 'Accept-Language': getActiveLocale() },
         credentials: 'include',
       });
 
       if (response.ok) {
-        const userData: AuthUser = await response.json();
-        setUser(userData);
+        const sessionData = (await response.json()) as {
+          authenticated?: boolean;
+          user?: AuthUser | null;
+        };
+        setUser(sessionData.authenticated && sessionData.user ? sessionData.user : null);
       } else {
         setUser(null);
       }
@@ -165,195 +168,193 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
-  const login = async (
-    username: string,
-    password = '',
-    options?: { devBypass?: boolean },
-  ): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const isDevBypass =
-        options?.devBypass === true || (!password && process.env.NODE_ENV !== 'production');
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({
-          username,
-          password: password || 'dev_bypass_password',
-          ...(isDevBypass ? { devBypass: true } : {}),
-        }),
-      });
+  const login = React.useCallback(
+    async (
+      username: string,
+      password = '',
+      options?: { devBypass?: boolean },
+    ): Promise<AuthActionResult> => {
+      try {
+        const isDevBypass =
+          options?.devBypass === true || (!password && process.env.NODE_ENV !== 'production');
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({
+            username,
+            password: password || 'dev_bypass_password',
+            ...(isDevBypass ? { devBypass: true } : {}),
+          }),
+        });
 
-      const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
+        const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
 
-      if (!parsed.ok) {
-        const message = parsed.error || 'Tên đăng nhập hoặc mật khẩu không chính xác';
-        if (message.includes('chưa được xác thực') && username.includes('@')) {
+        if (!parsed.ok) {
+          const message = parsed.error || 'Tên đăng nhập hoặc mật khẩu không chính xác';
+          if (message.includes('chưa được xác thực') && username.includes('@')) {
+            return {
+              success: false,
+              error: message,
+              errors: parsed.errors,
+              requireOtp: true,
+              email: username,
+            };
+          }
+          return { success: false, error: message, errors: parsed.errors };
+        }
+
+        setUser(parsed.data.user);
+        setIsAuthModalOpen(false);
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: 'Không thể kết nối đến máy chủ bảo mật. Vui lòng thử lại sau.',
+        };
+      }
+    },
+    [],
+  );
+
+  const register = React.useCallback(
+    async (username: string, email: string, password: string): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ username, email, password }),
+        });
+
+        const parsed = await parseAuthResponse<{ devOtpCode?: string }>(response);
+
+        if (!parsed.ok) {
           return {
             success: false,
-            error: message,
+            error: parsed.error || 'Đăng ký tài khoản không thành công.',
             errors: parsed.errors,
-            requireOtp: true,
-            email: username,
           };
         }
-        return { success: false, error: message, errors: parsed.errors };
-      }
 
-      setUser(parsed.data.user);
-      setIsAuthModalOpen(false);
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Không thể kết nối đến máy chủ bảo mật. Vui lòng thử lại sau.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const register = async (
-    username: string,
-    email: string,
-    password: string,
-  ): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/register`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ username, email, password }),
-      });
-
-      const parsed = await parseAuthResponse<{ devOtpCode?: string }>(response);
-
-      if (!parsed.ok) {
+        setPendingEmail(email);
+        setAuthModalMode('login');
+        return { success: true, email };
+      } catch {
         return {
           success: false,
-          error: parsed.error || 'Đăng ký tài khoản không thành công.',
-          errors: parsed.errors,
+          error: 'Lỗi kết nối mạng khi tạo tài khoản.',
         };
       }
+    },
+    [],
+  );
 
-      setPendingEmail(email);
-      setAuthModalMode('login');
-      return { success: true, email };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối mạng khi tạo tài khoản.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const verifyEmail = React.useCallback(
+    async (email: string, code: string): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/verify-email`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ email, code }),
+        });
 
-  const verifyEmail = async (email: string, code: string): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/verify-email`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ email, code }),
-      });
+        const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
 
-      const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Mã xác thực không hợp lệ hoặc đã hết hạn.',
+            errors: parsed.errors,
+          };
+        }
 
-      if (!parsed.ok) {
+        setUser(parsed.data.user);
+        setIsAuthModalOpen(false);
+        return { success: true };
+      } catch {
         return {
           success: false,
-          error: parsed.error || 'Mã xác thực không hợp lệ hoặc đã hết hạn.',
-          errors: parsed.errors,
+          error: 'Lỗi kết nối khi xác thực OTP.',
         };
       }
+    },
+    [],
+  );
 
-      setUser(parsed.data.user);
-      setIsAuthModalOpen(false);
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối khi xác thực OTP.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const resendOtp = React.useCallback(
+    async (
+      email: string,
+      type: 'REGISTER_VERIFY' | 'RESET_PASSWORD' = 'REGISTER_VERIFY',
+    ): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ email, type }),
+        });
 
-  const resendOtp = async (
-    email: string,
-    type: 'REGISTER_VERIFY' | 'RESET_PASSWORD' = 'REGISTER_VERIFY',
-  ): Promise<AuthActionResult> => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ email, type }),
-      });
+        const parsed = await parseAuthResponse(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Không thể gửi lại mã xác thực lúc này.',
+            errors: parsed.errors,
+          };
+        }
 
-      const parsed = await parseAuthResponse(response);
-      if (!parsed.ok) {
+        return { success: true };
+      } catch {
         return {
           success: false,
-          error: parsed.error || 'Không thể gửi lại mã xác thực lúc này.',
-          errors: parsed.errors,
+          error: 'Lỗi kết nối mạng.',
         };
       }
+    },
+    [],
+  );
 
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối mạng.',
-      };
-    }
-  };
+  const loginWithGoogle = React.useCallback(
+    async (payload: {
+      email?: string;
+      name?: string;
+      googleId?: string;
+      credential?: string;
+    }): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/google`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify(payload),
+        });
 
-  const loginWithGoogle = async (payload: {
-    email?: string;
-    name?: string;
-    googleId?: string;
-    credential?: string;
-  }): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/google`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
+        const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
 
-      const parsed = await parseAuthResponse<{ user: AuthUser }>(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Đăng nhập bằng Google thất bại.',
+            errors: parsed.errors,
+          };
+        }
 
-      if (!parsed.ok) {
+        setUser(parsed.data.user);
+        setIsAuthModalOpen(false);
+        return { success: true };
+      } catch {
         return {
           success: false,
-          error: parsed.error || 'Đăng nhập bằng Google thất bại.',
-          errors: parsed.errors,
+          error: 'Lỗi kết nối máy chủ khi đăng nhập Google.',
         };
       }
+    },
+    [],
+  );
 
-      setUser(parsed.data.user);
-      setIsAuthModalOpen(false);
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối máy chủ khi đăng nhập Google.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const forgotPassword = async (email: string): Promise<AuthActionResult> => {
-    setIsLoading(true);
+  const forgotPassword = React.useCallback(async (email: string): Promise<AuthActionResult> => {
     try {
       const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
         method: 'POST',
@@ -379,150 +380,136 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         success: false,
         error: 'Lỗi kết nối khi gửi yêu cầu quên mật khẩu.',
       };
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, []);
 
-  const resetPassword = async (
-    email: string,
-    code: string,
-    newPassword: string,
-  ): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ email, code, newPassword }),
-      });
+  const resetPassword = React.useCallback(
+    async (email: string, code: string, newPassword: string): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ email, code, newPassword }),
+        });
 
-      const parsed = await parseAuthResponse(response);
-      if (!parsed.ok) {
-        return {
-          success: false,
-          error: parsed.error || 'Đặt lại mật khẩu không thành công.',
-          errors: parsed.errors,
-        };
-      }
-
-      setAuthModalMode('login');
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối khi đặt lại mật khẩu.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const changePassword = async (
-    currentPassword: string,
-    newPassword: string,
-  ): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-
-      const parsed = await parseAuthResponse(response);
-      if (!parsed.ok) {
-        return {
-          success: false,
-          error: parsed.error || 'Đổi mật khẩu thất bại.',
-          errors: parsed.errors,
-        };
-      }
-
-      await refreshUser();
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối khi đổi mật khẩu.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const setPassword = async (newPassword: string): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/set-password`, {
-        method: 'POST',
-        headers: getJsonHeaders(),
-        credentials: 'include',
-        body: JSON.stringify({ newPassword }),
-      });
-
-      const parsed = await parseAuthResponse(response);
-      if (!parsed.ok) {
-        return {
-          success: false,
-          error: parsed.error || 'Thiết lập mật khẩu thất bại.',
-          errors: parsed.errors,
-        };
-      }
-
-      await refreshUser();
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối khi thiết lập mật khẩu.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const updateProfile = async (data: {
-    username?: string;
-    email?: string;
-  }): Promise<AuthActionResult> => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/users/me`, {
-        method: 'PATCH',
-        headers: {
-          ...getJsonHeaders(),
-          'Accept-Language': getActiveLocale(),
-        },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
         const parsed = await parseAuthResponse(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Đặt lại mật khẩu không thành công.',
+            errors: parsed.errors,
+          };
+        }
+
+        setAuthModalMode('login');
+        return { success: true };
+      } catch {
         return {
           success: false,
-          error: parsed.error || 'Lỗi khi cập nhật thông tin cá nhân.',
+          error: 'Lỗi kết nối khi đặt lại mật khẩu.',
         };
       }
+    },
+    [],
+  );
 
-      // Refresh local user state after profile update
-      await refreshUser();
-      return { success: true };
-    } catch {
-      return {
-        success: false,
-        error: 'Lỗi kết nối khi cập nhật thông tin.',
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const changePassword = React.useCallback(
+    async (currentPassword: string, newPassword: string): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
 
-  const logout = async (): Promise<void> => {
-    setIsLoading(true);
+        const parsed = await parseAuthResponse(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Đổi mật khẩu thất bại.',
+            errors: parsed.errors,
+          };
+        }
+
+        await refreshUser();
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: 'Lỗi kết nối khi đổi mật khẩu.',
+        };
+      }
+    },
+    [refreshUser],
+  );
+
+  const setPassword = React.useCallback(
+    async (newPassword: string): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/set-password`, {
+          method: 'POST',
+          headers: getJsonHeaders(),
+          credentials: 'include',
+          body: JSON.stringify({ newPassword }),
+        });
+
+        const parsed = await parseAuthResponse(response);
+        if (!parsed.ok) {
+          return {
+            success: false,
+            error: parsed.error || 'Thiết lập mật khẩu thất bại.',
+            errors: parsed.errors,
+          };
+        }
+
+        await refreshUser();
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: 'Lỗi kết nối khi thiết lập mật khẩu.',
+        };
+      }
+    },
+    [refreshUser],
+  );
+
+  const updateProfile = React.useCallback(
+    async (data: { username?: string; email?: string }): Promise<AuthActionResult> => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/users/me`, {
+          method: 'PATCH',
+          headers: {
+            ...getJsonHeaders(),
+            'Accept-Language': getActiveLocale(),
+          },
+          credentials: 'include',
+          body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+          const parsed = await parseAuthResponse(response);
+          return {
+            success: false,
+            error: parsed.error || 'Lỗi khi cập nhật thông tin cá nhân.',
+          };
+        }
+
+        await refreshUser();
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: 'Lỗi kết nối khi cập nhật thông tin.',
+        };
+      }
+    },
+    [refreshUser],
+  );
+
+  const logout = React.useCallback(async (): Promise<void> => {
     try {
       await fetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',
@@ -533,44 +520,65 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignored
     } finally {
       setUser(null);
-      setIsLoading(false);
       setIsProfileModalOpen(false);
       if (typeof window !== 'undefined') {
         window.location.href = '/';
       }
     }
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        isAuthModalOpen,
-        authModalMode,
-        pendingEmail,
-        isProfileModalOpen,
-        openAuthModal,
-        closeAuthModal,
-        openProfileModal,
-        closeProfileModal,
-        login,
-        register,
-        verifyEmail,
-        resendOtp,
-        loginWithGoogle,
-        forgotPassword,
-        resetPassword,
-        changePassword,
-        setPassword,
-        updateProfile,
-        logout,
-        refreshUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const contextValue = React.useMemo<AuthContextType>(
+    () => ({
+      user,
+      isLoading,
+      isAuthModalOpen,
+      authModalMode,
+      pendingEmail,
+      isProfileModalOpen,
+      openAuthModal,
+      closeAuthModal,
+      openProfileModal,
+      closeProfileModal,
+      login,
+      register,
+      verifyEmail,
+      resendOtp,
+      loginWithGoogle,
+      forgotPassword,
+      resetPassword,
+      changePassword,
+      setPassword,
+      updateProfile,
+      logout,
+      refreshUser,
+    }),
+    [
+      user,
+      isLoading,
+      isAuthModalOpen,
+      authModalMode,
+      pendingEmail,
+      isProfileModalOpen,
+      openAuthModal,
+      closeAuthModal,
+      openProfileModal,
+      closeProfileModal,
+      login,
+      register,
+      verifyEmail,
+      resendOtp,
+      loginWithGoogle,
+      forgotPassword,
+      resetPassword,
+      changePassword,
+      setPassword,
+      updateProfile,
+      logout,
+      refreshUser,
+    ],
   );
+
+  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

@@ -4,6 +4,7 @@ export const navVi: NavDictionary = {
   home: 'Trang chủ',
   simulations: 'Phòng Lab',
   explore: 'Khám phá',
+  curated: 'Tuyển chọn',
   essays: 'Bài viết',
   requests: 'Đề xuất Lab',
   admin: 'Quản trị',

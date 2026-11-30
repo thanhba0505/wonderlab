@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Trash2, RefreshCw, CornerDownRight, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import {
+  AppAlert,
   AppTableFilter,
   AppTag,
   AppButton,
@@ -14,8 +15,11 @@ import {
 } from '@/components/ui';
 import { AdminCommentItem, fetchAdminComments, deleteAdminComment } from '@/lib/admin-api';
 import { getAllSimulations } from '@/features/simulations/registry';
+import { useTranslation } from '@/i18n';
 
 export function CommentsView() {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
   const [comments, setComments] = React.useState<AdminCommentItem[]>([]);
   const [total, setTotal] = React.useState<number>(0);
   const [page, setPage] = React.useState<number>(1);
@@ -27,6 +31,7 @@ export function CommentsView() {
   const [appliedSearch, setAppliedSearch] = React.useState<string>('');
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
   const [deleteConfirmCommentId, setDeleteConfirmCommentId] = React.useState<string | null>(null);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
   const loadComments = React.useCallback(
     async (
@@ -97,6 +102,7 @@ export function CommentsView() {
 
     const id = deleteConfirmCommentId;
     setDeletingId(id);
+    setActionError(null);
     const res = await deleteAdminComment(id);
     if (res.success) {
       setComments(prev =>
@@ -104,7 +110,7 @@ export function CommentsView() {
       );
       await loadComments(page, limit, appliedSearch, appliedSlug, true);
     } else {
-      alert(res.error || 'Lỗi khi xóa bình luận');
+      setActionError(res.error || 'Lỗi khi xóa bình luận');
     }
     setDeletingId(null);
     setDeleteConfirmCommentId(null);
@@ -122,10 +128,10 @@ export function CommentsView() {
     {
       id: 'simulation',
       value: selectedSlug,
-      placeholder: 'Lọc theo phòng Lab',
+      placeholder: isEn ? 'Filter by lab' : 'Lọc theo phòng Lab',
       options: simulationSlugs.map(slug => ({
         value: slug,
-        label: slug === 'all' ? 'Tất cả các phòng Lab' : `/${slug}`,
+        label: slug === 'all' ? (isEn ? 'All labs' : 'Tất cả các phòng Lab') : `/${slug}`,
       })),
       onChange: setSelectedSlug,
     },
@@ -135,7 +141,7 @@ export function CommentsView() {
   if (appliedSlug !== 'all') {
     activeFilters.push({
       id: 'simulation',
-      label: 'Thí nghiệm',
+      label: isEn ? 'Lab' : 'Thí nghiệm',
       valueLabel: `/${appliedSlug}`,
       onRemove: () => {
         setSelectedSlug('all');
@@ -149,8 +155,8 @@ export function CommentsView() {
   const columns: AppTableColumn<AdminCommentItem>[] = [
     {
       key: 'classification',
-      header: 'Phân loại / Thí nghiệm',
-      width: 220,
+      header: isEn ? 'Type / Lab' : 'Phân loại / Thí nghiệm',
+      width: 190,
       render: item => {
         const isReply = item.parentId !== null;
         return (
@@ -186,8 +192,8 @@ export function CommentsView() {
     },
     {
       key: 'author',
-      header: 'Tác giả',
-      width: 180,
+      header: isEn ? 'Author' : 'Tác giả',
+      width: 160,
       render: item => (
         <div className="flex items-center gap-2 min-w-0">
           <div className="h-6 w-6 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center text-xs font-bold font-mono shrink-0">
@@ -211,8 +217,8 @@ export function CommentsView() {
     },
     {
       key: 'content',
-      header: 'Nội dung bình luận',
-      minWidth: 260,
+      header: isEn ? 'Comment' : 'Nội dung bình luận',
+      minWidth: 230,
       render: item => {
         const isReply = item.parentId !== null;
         return (
@@ -231,14 +237,14 @@ export function CommentsView() {
     },
     {
       key: 'createdAt',
-      header: 'Thời gian',
-      width: 160,
+      header: isEn ? 'Created' : 'Thời gian',
+      width: 150,
       className: 'whitespace-nowrap font-mono text-slate-500 text-xs',
-      render: item => new Date(item.createdAt).toLocaleString('vi-VN'),
+      render: item => new Date(item.createdAt).toLocaleString(isEn ? 'en-US' : 'vi-VN'),
     },
     {
       key: 'isDeleted',
-      header: 'Đã xoá',
+      header: isEn ? 'Deleted' : 'Đã xoá',
       width: 90,
       align: 'center',
       className: 'whitespace-nowrap',
@@ -280,22 +286,24 @@ export function CommentsView() {
   ];
 
   return (
-    <>
+    <div className="space-y-4">
+      {actionError && <AppAlert message={actionError} onDismiss={() => setActionError(null)} />}
       <AppTableFilter
         header={{
           badge: (
             <div className="flex items-center gap-2">
               <AppTag variant="blue" size="sm">
-                TRUNG TÂM KIỂM DUYỆT
+                {isEn ? 'MODERATION CENTER' : 'TRUNG TÂM KIỂM DUYỆT'}
               </AppTag>
               <span className="text-xs font-mono text-slate-400">
-                {total} bình luận trên toàn sàn
+                {total} {isEn ? 'comments across platform' : 'bình luận trên toàn sàn'}
               </span>
             </div>
           ),
-          title: 'Kiểm Duyệt Thảo Luận & Phản Hồi',
-          description:
-            'Quản trị nội dung học thuật, loại bỏ bình luận vi phạm và giám sát các phản biện khoa học.',
+          title: isEn ? 'Discussions & Replies Moderation' : 'Kiểm Duyệt Thảo Luận & Phản Hồi',
+          description: isEn
+            ? 'Moderate academic discussions, remove policy violations, and oversee peer critiques.'
+            : 'Quản trị nội dung học thuật, loại bỏ bình luận vi phạm và giám sát các phản biện khoa học.',
           actions: (
             <AppButton
               variant="outline"
@@ -305,23 +313,28 @@ export function CommentsView() {
               className="text-xs font-semibold gap-1.5 border-slate-300 bg-white shadow-2xs shrink-0"
               leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
             >
-              Làm mới
+              {isEn ? 'Refresh' : 'Làm mới'}
             </AppButton>
           ),
         }}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         onFilter={handleFilter}
-        filterLabel="Lọc"
-        searchPlaceholder="Tìm theo nội dung hoặc tác giả..."
+        searchPlaceholder={
+          isEn ? 'Search by content or author...' : 'Tìm theo nội dung hoặc tác giả...'
+        }
         filters={filters}
         activeFilters={activeFilters}
         onReset={handleResetFilters}
         columns={columns}
         data={comments}
         isLoading={isLoading}
-        loadingMessage="Đang tải dữ liệu kiểm duyệt..."
-        emptyMessage="Không có bình luận nào phù hợp bộ lọc hiện tại."
+        loadingMessage={isEn ? 'Loading moderation queue...' : 'Đang tải dữ liệu kiểm duyệt...'}
+        emptyMessage={
+          isEn
+            ? 'No comments match the current filters.'
+            : 'Không có bình luận nào phù hợp bộ lọc hiện tại.'
+        }
         page={page}
         limit={limit}
         pageSize={limit}
@@ -335,12 +348,17 @@ export function CommentsView() {
         isOpen={Boolean(deleteConfirmCommentId)}
         onClose={() => setDeleteConfirmCommentId(null)}
         onConfirm={handleConfirmDelete}
-        title="Xác nhận xóa bình luận"
-        message="Bạn có chắc chắn muốn xóa bình luận này? Nếu đây là bình luận gốc, toàn bộ các phản hồi liên quan sẽ bị xóa tự động."
-        confirmText="Xóa bình luận"
+        title={isEn ? 'Confirm Comment Deletion' : 'Xác nhận xóa bình luận'}
+        message={
+          isEn
+            ? 'Are you sure you want to delete this comment? If it is a root comment, all replies under it will be deleted automatically.'
+            : 'Bạn có chắc chắn muốn xóa bình luận này? Nếu đây là bình luận gốc, toàn bộ các phản hồi liên quan sẽ bị xóa tự động.'
+        }
+        confirmText={isEn ? 'Delete Comment' : 'Xóa bình luận'}
+        cancelText={isEn ? 'Cancel' : 'Hủy'}
         variant="danger"
         isLoading={Boolean(deletingId)}
       />
-    </>
+    </div>
   );
 }

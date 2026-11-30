@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class ListAdminCommentsQueryDto {
   @ApiPropertyOptional({
@@ -35,6 +35,7 @@ export class ListAdminCommentsQueryDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(150)
   search?: string;
 
   @ApiPropertyOptional({
@@ -43,5 +44,6 @@ export class ListAdminCommentsQueryDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   simulationSlug?: string;
 }

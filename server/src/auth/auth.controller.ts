@@ -25,6 +25,7 @@ import { ChangePasswordDto, SetPasswordDto } from './dto/change-password.dto';
 import { LoginResponseDto, LogoutResponseDto, UserProfileDto } from './dto/auth-response.dto';
 import { Public } from './decorators/public.decorator';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { SafeUser } from '../users/users.service';
 
@@ -256,6 +257,24 @@ export class AuthController {
   })
   logout(@Res({ passthrough: true }) response: Response): LogoutResponseDto {
     return this.authService.logout(response);
+  }
+
+  @Public()
+  @UseGuards(OptionalJwtAuthGuard)
+  @Get('session')
+  @ApiOperation({
+    summary: 'Kiểm tra trạng thái phiên đăng nhập hiện tại (Không trả lỗi 401 cho khách)',
+    description:
+      'Trả về { authenticated: true, user } nếu đã đăng nhập hoặc { authenticated: false, user: null } cho khách vãng lai.',
+  })
+  async getSession(
+    @CurrentUser() user?: SafeUser | null,
+  ): Promise<{ authenticated: boolean; user: UserProfileDto | null }> {
+    if (!user) {
+      return { authenticated: false, user: null };
+    }
+    const profile = await this.authService.getDetailedProfile(user);
+    return { authenticated: true, user: profile };
   }
 
   @UseGuards(JwtAuthGuard)

@@ -22,6 +22,7 @@ import { CreateSimulationRunDto } from './dto/create-simulation-run.dto';
 import { SimulationStatsQueryDto } from './dto/simulation-stats-query.dto';
 import { SimulationHistoryQueryDto } from './dto/simulation-history-query.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '@prisma/client';
@@ -50,6 +51,7 @@ export class SimulationsController {
     return this.simulationsService.getAdminOverview();
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
   @Post('runs')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
@@ -100,6 +102,7 @@ export class SimulationsController {
     return this.simulationsService.getGlobalStats(query.simulationSlug);
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
   @Get('runs/history')
   @ApiOperation({
     summary: 'Retrieve recent simulation runs with pagination',

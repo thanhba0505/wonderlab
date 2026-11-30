@@ -77,6 +77,7 @@ export async function recordSimulationRun(
         'Content-Type': 'application/json',
         'x-session-id': sessionId,
       },
+      credentials: 'include',
       body: JSON.stringify({
         ...payload,
         clientSession: sessionId,
@@ -147,6 +148,7 @@ export async function fetchSimulationHistory(
 
     const res = await fetch(url.toString(), {
       headers: { 'x-session-id': sessionId },
+      credentials: 'include',
       cache: 'no-store',
     });
 

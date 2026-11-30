@@ -87,7 +87,7 @@ export function AppTableFilter<T>({
   filters = [],
   activeFilters = [],
   onFilter,
-  filterLabel = 'Lọc',
+  filterLabel,
   showFilterButton = true,
   isFiltering = false,
   onReset,
@@ -325,7 +325,7 @@ export function AppTableFilter<T>({
   return (
     <div
       ref={containerRef}
-      className={cn('flex flex-col gap-4 font-sans scroll-mt-4', className)}
+      className={cn('flex flex-col gap-4 w-full min-w-0 font-sans scroll-mt-4', className)}
       {...props}
     >
       {/* Optional Top Header Banner */}

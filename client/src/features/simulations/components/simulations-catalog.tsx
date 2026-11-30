@@ -19,6 +19,16 @@ export function SimulationsCatalog({ initialSimulations }: SimulationsCatalogPro
   const [search, setSearch] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
 
+  const categoryLabelMap: Record<string, string> = React.useMemo(
+    () => ({
+      probability: dict.simulations.category_probability,
+      physics: dict.simulations.category_physics,
+      'game-theory': dict.simulations.category_game_theory,
+      paradox: dict.simulations.category_paradox,
+    }),
+    [dict.simulations],
+  );
+
   const categories = [
     { id: 'all', label: dict.simulations.filter_all },
     { id: 'probability', label: dict.simulations.category_probability },
@@ -116,7 +126,7 @@ export function SimulationsCatalog({ initialSimulations }: SimulationsCatalogPro
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-slate-500 uppercase">
-                      {sim.category}
+                      {categoryLabelMap[sim.category] ?? sim.category}
                     </span>
                     {isActive ? (
                       <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">

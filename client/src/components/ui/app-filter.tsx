@@ -1,6 +1,9 @@
+'use client';
+
 import * as React from 'react';
 import { Search, RotateCcw, Filter } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 import { AppInput } from './app-input';
 import { AppSelect, type AppSelectOption } from './app-select';
 import { AppButton } from './app-button';
@@ -45,20 +48,26 @@ export const AppFilter: React.FC<AppFilterProps> = ({
   className,
   searchValue = '',
   onSearchChange,
-  searchPlaceholder = 'Tìm kiếm dữ liệu...',
+  searchPlaceholder,
   filters = [],
   activeFilters = [],
   onFilter,
-  filterLabel = 'Lọc',
+  filterLabel,
   showFilterButton = true,
   isFiltering = false,
   onReset,
-  resetLabel = 'Đặt lại',
+  resetLabel,
   showReset = true,
   actions,
   isSearchable = true,
   ...props
 }) => {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
+  const effectiveSearchPlaceholder =
+    searchPlaceholder ?? (isEn ? 'Search data...' : 'Tìm kiếm dữ liệu...');
+  const effectiveFilterLabel = filterLabel ?? (isEn ? 'Filter' : 'Lọc');
+  const effectiveResetLabel = resetLabel ?? (isEn ? 'Reset' : 'Đặt lại');
   const hasActiveFilters = activeFilters.length > 0;
   const hasSearch = Boolean(searchValue.trim());
   const canReset = hasActiveFilters || hasSearch;
@@ -88,7 +97,7 @@ export const AppFilter: React.FC<AppFilterProps> = ({
                     onFilter();
                   }
                 }}
-                placeholder={searchPlaceholder}
+                placeholder={effectiveSearchPlaceholder}
                 leftIcon={<Search className="h-3.5 w-3.5" />}
                 clearable
                 onClear={() => onSearchChange('')}
@@ -122,7 +131,7 @@ export const AppFilter: React.FC<AppFilterProps> = ({
               className="text-xs font-semibold gap-1.5 shrink-0"
               leftIcon={<Filter className="h-3.5 w-3.5" />}
             >
-              {filterLabel}
+              {effectiveFilterLabel}
             </AppButton>
           ) : null}
 
@@ -137,7 +146,7 @@ export const AppFilter: React.FC<AppFilterProps> = ({
               className="text-xs text-slate-600 hover:text-slate-900 gap-1.5 shrink-0"
               leftIcon={<RotateCcw className="h-3 w-3" />}
             >
-              {resetLabel}
+              {effectiveResetLabel}
             </AppButton>
           ) : null}
         </div>
@@ -154,7 +163,7 @@ export const AppFilter: React.FC<AppFilterProps> = ({
       {hasActiveFilters ? (
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
           <span className="text-xs text-slate-500 font-mono uppercase tracking-wider shrink-0 mr-1">
-            Đang lọc:
+            {isEn ? 'Active filters:' : 'Đang lọc:'}
           </span>
           {activeFilters.map(item => (
             <AppTag

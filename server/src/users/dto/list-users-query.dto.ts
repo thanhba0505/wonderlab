@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { Role } from '@prisma/client';
 
 export class ListUsersQueryDto {
@@ -36,6 +36,7 @@ export class ListUsersQueryDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(150)
   search?: string;
 
   @ApiPropertyOptional({

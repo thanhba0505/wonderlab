@@ -214,6 +214,33 @@ export const LOCALIZED_CURATED_LIST: LocalizedItem[] = [
     ),
     href: '/simulations/bodyguard-problem',
   },
+  {
+    id: 'ants-on-a-stick',
+    title: {
+      vi: 'Bài toán 100 Con Kiến Trên Thanh Gỗ (Ants on a Stick)',
+      en: '100 Ants on a Stick (Elastic Collision Invariance)',
+    },
+    summary: {
+      vi: '100 con kiến va chạm đàn hồi và quay đầu liên tiếp trên thanh gỗ 100cm. Trực giác ngỡ chúng kẹt mãi, nhưng toàn bộ đàn kiến luôn rơi hết trong tối đa 100 giây.',
+      en: '100 ants collide elastically and reverse along a 100cm stick. Intuition predicts endless bouncing, yet all ants always exit within at most 100 seconds.',
+    },
+    category: 'paradox',
+    estimatedMinutes: 4,
+    highlightTag: {
+      vi: 'Vật lý & Bất biến Topo',
+      en: 'Physics & Invariance',
+    },
+    concept: (
+      <span className="inline-flex items-center gap-1">
+        <span>
+          T<sub>max</sub> =
+        </span>
+        <MathFraction numerator="L" denominator="v" />
+        <span>= 100 s</span>
+      </span>
+    ),
+    href: '/simulations/ants-on-a-stick',
+  },
 ];
 
 export const CURATED_LIST: CuratedExperience[] = LOCALIZED_CURATED_LIST.map(item => ({
@@ -244,6 +271,20 @@ export function CuratedList() {
     }
   };
 
+  const getCardAccentBorder = (category: string) => {
+    switch (category) {
+      case 'probability':
+        return 'border-l-4 border-l-amber-500';
+      case 'paradox':
+        return 'border-l-4 border-l-violet-600';
+      case 'mind-games':
+        return 'border-l-4 border-l-emerald-600';
+      case 'science':
+      default:
+        return 'border-l-4 border-l-blue-600';
+    }
+  };
+
   return (
     <div className="space-y-4">
       {LOCALIZED_CURATED_LIST.map((item, index) => {
@@ -255,7 +296,7 @@ export function CuratedList() {
         return (
           <Card
             key={item.id}
-            className="relative border-slate-300/85 bg-white hover:border-slate-400 hover:shadow-md transition-all duration-200 p-6 shadow-xs"
+            className={`relative border-slate-300/85 bg-white hover:border-slate-400 hover:shadow-md transition-all duration-200 p-6 shadow-xs ${getCardAccentBorder(item.category)}`}
           >
             <CardContent className="p-0 flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="space-y-2.5 max-w-3xl">
@@ -272,7 +313,7 @@ export function CuratedList() {
                   </div>
                 </div>
 
-                <h4 className="text-lg font-heading font-extrabold text-slate-900">{title}</h4>
+                <h3 className="text-lg font-heading font-extrabold text-slate-900">{title}</h3>
 
                 <p className="text-sm text-slate-600 leading-relaxed font-sans">{summary}</p>
 

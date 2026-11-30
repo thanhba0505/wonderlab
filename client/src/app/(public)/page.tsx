@@ -94,13 +94,13 @@ export default function HomePage() {
           <div className="mb-8 space-y-2">
             <div className="flex items-center gap-2">
               <FlaskConical className="h-5 w-5 text-blue-600" />
-              <h2 className="text-xs font-mono font-bold tracking-widest text-blue-700 uppercase">
+              <span className="text-xs font-mono font-bold tracking-widest text-blue-700 uppercase">
                 {dict.home.featured_badge}
-              </h2>
+              </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
               {dict.home.featured_title}
-            </h3>
+            </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-sans">
               {dict.home.featured_desc}
             </p>
@@ -118,13 +118,13 @@ export default function HomePage() {
           <div className="mb-8 space-y-2">
             <div className="flex items-center gap-2">
               <Compass className="h-5 w-5 text-violet-600" />
-              <h2 className="text-xs font-mono font-bold tracking-widest text-violet-700 uppercase">
+              <span className="text-xs font-mono font-bold tracking-widest text-violet-700 uppercase">
                 {dict.home.topics_badge}
-              </h2>
+              </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
               {dict.home.topics_title}
-            </h3>
+            </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-sans">
               {dict.home.topics_desc}
             </p>
@@ -142,13 +142,13 @@ export default function HomePage() {
           <div className="mb-8 space-y-2">
             <div className="flex items-center gap-2">
               <Atom className="h-5 w-5 text-amber-600" />
-              <h2 className="text-xs font-mono font-bold tracking-widest text-amber-700 uppercase">
+              <span className="text-xs font-mono font-bold tracking-widest text-amber-700 uppercase">
                 {dict.home.curated_badge}
-              </h2>
+              </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
               {dict.home.curated_title}
-            </h3>
+            </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-sans">
               {dict.home.curated_desc}
             </p>
@@ -166,13 +166,13 @@ export default function HomePage() {
           <div className="mb-8 space-y-2">
             <div className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-emerald-600" />
-              <h2 className="text-xs font-mono font-bold tracking-widest text-emerald-700 uppercase">
+              <span className="text-xs font-mono font-bold tracking-widest text-emerald-700 uppercase">
                 {dict.home.editorial_badge}
-              </h2>
+              </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 tracking-tight">
               {dict.home.editorial_title}
-            </h3>
+            </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-sans">
               {dict.home.editorial_desc}
             </p>

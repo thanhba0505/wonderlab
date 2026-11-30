@@ -1,5 +1,9 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+const trimString = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
 
 export class CreateSimulationRequestDto {
   @ApiProperty({
@@ -8,6 +12,7 @@ export class CreateSimulationRequestDto {
     minLength: 5,
     maxLength: 150,
   })
+  @Transform(trimString)
   @IsString({ message: 'Tên đề xuất phải là chuỗi ký tự' })
   @IsNotEmpty({ message: 'Tên đề xuất không được để trống' })
   @MinLength(5, { message: 'Tên đề xuất tối thiểu phải có 5 ký tự' })
@@ -19,6 +24,7 @@ export class CreateSimulationRequestDto {
     example: 'Vật lý & Lượng tử',
     maxLength: 64,
   })
+  @Transform(trimString)
   @IsString({ message: 'Chủ đề phải là chuỗi ký tự' })
   @IsNotEmpty({ message: 'Chủ đề không được để trống' })
   @MaxLength(64, { message: 'Chủ đề tối đa không quá 64 ký tự' })
@@ -31,6 +37,7 @@ export class CreateSimulationRequestDto {
     minLength: 20,
     maxLength: 3000,
   })
+  @Transform(trimString)
   @IsString({ message: 'Mô tả phải là chuỗi ký tự' })
   @IsNotEmpty({ message: 'Mô tả không được để trống' })
   @MinLength(20, { message: 'Mô tả tối thiểu phải có 20 ký tự' })

@@ -13,39 +13,25 @@ import {
 } from '@/components/ui';
 import { getAllSimulations } from '@/features/simulations/registry';
 import { SimulationMeta } from '@/features/simulations/types';
+import { useTranslation } from '@/i18n';
 
 interface SimulationsViewProps {
   simulationStats?: Record<string, { runs: number; trials: number }>;
 }
 
 export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) {
-  const allSimulations = React.useMemo(() => getAllSimulations(), []);
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
+  const allSimulations = React.useMemo(() => getAllSimulations(locale), [locale]);
   const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
   const [searchQuery, setSearchQuery] = React.useState<string>('');
   const [sortColumn, setSortColumn] = React.useState<string>('title');
   const [sortDirection, setSortDirection] = React.useState<'asc' | 'desc'>('asc');
 
-  const [statusMap, setStatusMap] = React.useState<Record<string, 'active' | 'in-development'>>(
-    () => {
-      const initial: Record<string, 'active' | 'in-development'> = {};
-      for (const sim of allSimulations) {
-        initial[sim.slug] = sim.status;
-      }
-      return initial;
-    },
-  );
-
   const categories = React.useMemo(() => {
     const set = new Set(allSimulations.map(s => s.category));
     return ['all', ...Array.from(set)];
   }, [allSimulations]);
-
-  const toggleStatus = (slug: string) => {
-    setStatusMap(prev => ({
-      ...prev,
-      [slug]: prev[slug] === 'active' ? 'in-development' : 'active',
-    }));
-  };
 
   const handleExportSummary = () => {
     const csvContent =
@@ -54,7 +40,7 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
         .concat(
           allSimulations.map(sim => {
             const stats = simulationStats[sim.slug] || { runs: 0, trials: 0 };
-            return `"${sim.slug}","${sim.title}","${sim.category}","${statusMap[sim.slug]}","${sim.difficulty}",${stats.runs},${stats.trials}`;
+            return `"${sim.slug}","${sim.title}","${sim.category}","${sim.status}","${sim.difficulty}",${stats.runs},${stats.trials}`;
           }),
         )
         .join('\n');
@@ -122,10 +108,15 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
     {
       id: 'category',
       value: selectedCategory,
-      placeholder: 'Lọc theo chuyên mục',
+      placeholder: isEn ? 'Filter by category' : 'Lọc theo chuyên mục',
       options: categories.map(cat => ({
         value: cat,
-        label: cat === 'all' ? 'Tất cả chuyên mục' : cat.charAt(0).toUpperCase() + cat.slice(1),
+        label:
+          cat === 'all'
+            ? isEn
+              ? 'All categories'
+              : 'Tất cả chuyên mục'
+            : cat.charAt(0).toUpperCase() + cat.slice(1),
       })),
       onChange: setSelectedCategory,
     },
@@ -135,7 +126,7 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
   if (selectedCategory !== 'all') {
     activeFilters.push({
       id: 'category',
-      label: 'Chuyên mục',
+      label: isEn ? 'Category' : 'Chuyên mục',
       valueLabel: selectedCategory,
       onRemove: () => setSelectedCategory('all'),
     });
@@ -149,9 +140,9 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
   const columns: AppTableColumn<SimulationMeta>[] = [
     {
       key: 'title',
-      header: 'Mô hình / Slug',
+      header: isEn ? 'Simulation / Slug' : 'Mô hình / Slug',
       sortable: true,
-      minWidth: 260,
+      minWidth: 210,
       render: sim => (
         <div className="min-w-0">
           <div className="font-heading font-bold text-slate-900 text-sm leading-tight truncate">
@@ -168,8 +159,8 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
     },
     {
       key: 'category',
-      header: 'Chuyên mục',
-      width: 140,
+      header: isEn ? 'Category' : 'Chuyên mục',
+      width: 115,
       render: sim => (
         <AppTag variant="default" size="sm" className="capitalize">
           {sim.category}
@@ -178,8 +169,8 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
     },
     {
       key: 'difficulty',
-      header: 'Độ khó',
-      width: 120,
+      header: isEn ? 'Difficulty' : 'Độ khó',
+      width: 105,
       render: sim => (
         <AppTag variant="outline" size="sm" className="font-mono uppercase font-semibold">
           {sim.difficulty}
@@ -188,70 +179,68 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
     },
     {
       key: 'status',
-      header: 'Trạng thái phát hành',
-      width: 170,
+      header: isEn ? 'Status' : 'Trạng thái',
+      width: 145,
       align: 'center',
       render: sim => {
-        const currentStatus = statusMap[sim.slug] || sim.status;
-        const isActive = currentStatus === 'active';
+        const isActive = sim.status === 'active';
         return (
-          <button
-            type="button"
-            onClick={() => toggleStatus(sim.slug)}
-            title="Nhấp để chuyển đổi trạng thái phát hành"
-            className="cursor-pointer focus:outline-none"
-          >
-            <AppTag variant={isActive ? 'emerald' : 'amber'} dot size="sm">
-              {isActive ? 'Đang hoạt động' : 'Đang phát triển'}
-            </AppTag>
-          </button>
+          <AppTag variant={isActive ? 'emerald' : 'amber'} dot size="sm">
+            {isActive
+              ? isEn
+                ? 'Active'
+                : 'Đang hoạt động'
+              : isEn
+                ? 'In Development'
+                : 'Đang phát triển'}
+          </AppTag>
         );
       },
     },
     {
       key: 'runs',
-      header: 'Lượt chạy thực tế',
-      width: 140,
+      header: isEn ? 'Runs' : 'Lượt chạy',
+      width: 105,
       align: 'right',
       sortable: true,
       render: sim => {
         const stats = simulationStats[sim.slug] || { runs: 0, trials: 0 };
         return (
           <span className="font-mono font-bold text-slate-900 tabular-nums">
-            {stats.runs.toLocaleString('vi-VN')}
+            {stats.runs.toLocaleString(isEn ? 'en-US' : 'vi-VN')}
           </span>
         );
       },
     },
     {
       key: 'trials',
-      header: 'Mẫu thử Monte Carlo',
-      width: 160,
+      header: isEn ? 'Trials' : 'Mẫu thử',
+      width: 120,
       align: 'right',
       sortable: true,
       render: sim => {
         const stats = simulationStats[sim.slug] || { runs: 0, trials: 0 };
         return (
           <span className="font-mono text-slate-600 tabular-nums">
-            {stats.trials.toLocaleString('vi-VN')}
+            {stats.trials.toLocaleString(isEn ? 'en-US' : 'vi-VN')}
           </span>
         );
       },
     },
     {
       key: 'actions',
-      header: 'Thao tác',
-      width: 170,
+      header: isEn ? 'Action' : 'Thao tác',
+      width: 130,
       align: 'center',
       render: sim => (
         <Link href={`/simulations/${sim.slug}`} target="_blank">
           <AppButton
             variant="outline"
             size="sm"
-            className="text-xs h-7 px-2.5 text-blue-700 border-blue-200 hover:bg-blue-50"
+            className="text-xs h-7 px-2.5 text-blue-700 border-blue-200 hover:bg-blue-50 whitespace-nowrap"
             rightIcon={<ExternalLink className="h-3 w-3" />}
           >
-            Trải nghiệm
+            {isEn ? 'Open Lab' : 'Trải nghiệm'}
           </AppButton>
         </Link>
       ),
@@ -264,16 +253,17 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
         badge: (
           <div className="flex items-center gap-2">
             <AppTag variant="blue" size="sm">
-              QUẢN LÝ DANH MỤC THÍ NGHIỆM
+              {isEn ? 'LAB CATALOG MANAGER' : 'QUẢN LÝ DANH MỤC THÍ NGHIỆM'}
             </AppTag>
             <span className="text-xs font-mono text-slate-400">
-              {allSimulations.length} mô hình toán học
+              {allSimulations.length} {isEn ? 'mathematical models' : 'mô hình toán học'}
             </span>
           </div>
         ),
-        title: 'Cài Đặt & Giám Sát Phòng Thí Nghiệm',
-        description:
-          'Quản trị trạng thái phát hành, xem lưu lượng chạy thực tế và kiểm thử trực tiếp các mô phỏng.',
+        title: isEn ? 'Laboratory Catalog & Telemetry' : 'Cài Đặt & Giám Sát Phòng Thí Nghiệm',
+        description: isEn
+          ? 'Monitor release status, inspect real user trial volume, and launch each simulation.'
+          : 'Quản trị trạng thái phát hành, xem lưu lượng chạy thực tế và kiểm thử trực tiếp các mô phỏng.',
         actions: (
           <AppButton
             variant="outline"
@@ -282,13 +272,13 @@ export function SimulationsView({ simulationStats = {} }: SimulationsViewProps) 
             className="text-xs font-semibold gap-1.5 border-slate-300 bg-white shadow-2xs shrink-0"
             leftIcon={<Download className="h-3.5 w-3.5" />}
           >
-            Xuất Báo cáo CSV
+            {isEn ? 'Export CSV' : 'Xuất Báo cáo CSV'}
           </AppButton>
         ),
       }}
       searchValue={searchQuery}
       onSearchChange={setSearchQuery}
-      searchPlaceholder="Tìm kiếm theo tiêu đề hoặc slug..."
+      searchPlaceholder={isEn ? 'Search by title or slug...' : 'Tìm kiếm theo tiêu đề hoặc slug...'}
       filters={filters}
       activeFilters={activeFilters}
       onReset={handleResetFilters}

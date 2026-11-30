@@ -201,5 +201,17 @@ describe('SimulationsService', () => {
       expect(history.total).toBe(1);
       expect(history.totalPages).toBe(1);
     });
+
+    it('should return empty history without querying when neither userId nor clientSession is provided', async () => {
+      const history = await service.getRecentHistory({
+        simulationSlug: 'birthday-paradox',
+        limit: 10,
+      });
+
+      expect(prisma.simulationRun.findMany).not.toHaveBeenCalled();
+      expect(history.data).toEqual([]);
+      expect(history.total).toBe(0);
+      expect(history.totalPages).toBe(1);
+    });
   });
 });

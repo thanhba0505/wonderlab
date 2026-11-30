@@ -1,6 +1,9 @@
+'use client';
+
 import * as React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/i18n';
 import { AppButton } from './app-button';
 import { AppSelect } from './app-select';
 
@@ -27,6 +30,8 @@ export const AppPagination: React.FC<AppPaginationProps> = ({
   showTotal = true,
   ...props
 }) => {
+  const { locale } = useTranslation();
+  const isEn = locale === 'en';
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(Math.max(1, page), totalPages);
 
@@ -64,21 +69,22 @@ export const AppPagination: React.FC<AppPaginationProps> = ({
       {...props}
     >
       {/* Records Summary */}
-      <div className="flex items-center gap-3 text-slate-500 font-sans">
+      <div className="flex flex-wrap items-center gap-3 text-slate-500 font-sans">
         {showTotal ? (
           <div>
-            Hiển thị{' '}
+            {isEn ? 'Showing ' : 'Hiển thị '}
             <span className="font-mono font-bold text-slate-800 tabular-nums">
               {startRecord} - {endRecord}
             </span>{' '}
-            trong số{' '}
-            <span className="font-mono font-bold text-slate-800 tabular-nums">{total}</span> kết quả
+            {isEn ? 'of ' : 'trong số '}
+            <span className="font-mono font-bold text-slate-800 tabular-nums">{total}</span>{' '}
+            {isEn ? 'results' : 'kết quả'}
           </div>
         ) : null}
 
         {pageSizeOptions && onPageSizeChange ? (
-          <div className="flex items-center gap-2 ml-2">
-            <span className="text-slate-500 shrink-0">Mỗi trang:</span>
+          <div className="flex items-center gap-2 sm:ml-2">
+            <span className="text-slate-500 shrink-0">{isEn ? 'Per page:' : 'Mỗi trang:'}</span>
             <div className="w-24 min-w-[96px]">
               <AppSelect
                 size="sm"
@@ -104,7 +110,7 @@ export const AppPagination: React.FC<AppPaginationProps> = ({
           size="sm"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          aria-label="Trang trước"
+          aria-label={isEn ? 'Previous page' : 'Trang trước'}
           className="h-8 w-8 p-0"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -127,7 +133,7 @@ export const AppPagination: React.FC<AppPaginationProps> = ({
               variant={isCurrent ? 'primary' : 'outline'}
               size="sm"
               onClick={() => onPageChange(item)}
-              aria-label={`Trang ${item}`}
+              aria-label={isEn ? `Page ${item}` : `Trang ${item}`}
               className={cn(
                 'h-8 w-8 p-0 font-mono text-xs',
                 isCurrent && 'pointer-events-none font-bold',
@@ -144,7 +150,7 @@ export const AppPagination: React.FC<AppPaginationProps> = ({
           size="sm"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          aria-label="Trang kế tiếp"
+          aria-label={isEn ? 'Next page' : 'Trang kế tiếp'}
           className="h-8 w-8 p-0"
         >
           <ChevronRight className="h-4 w-4" />

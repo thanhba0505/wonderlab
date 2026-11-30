@@ -4,6 +4,7 @@ export const navEn: NavDictionary = {
   home: 'Home',
   simulations: 'Simulations',
   explore: 'Explore',
+  curated: 'Curated',
   essays: 'Essays',
   requests: 'Propose Lab',
   admin: 'Admin',

@@ -30,7 +30,7 @@ export function SpacetimeDiagram({
     const handleResize = () => {
       if (containerRef.current) {
         setDimensions({
-          width: Math.max(320, containerRef.current.clientWidth),
+          width: Math.max(260, containerRef.current.clientWidth),
           height: 280,
         });
       }
